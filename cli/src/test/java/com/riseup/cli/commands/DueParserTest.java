@@ -40,4 +40,13 @@ class DueParserTest {
         assertThatThrownBy(() -> DueParser.normalize("someday", NOW)).isInstanceOf(UserInputError.class);
         assertThatThrownBy(() -> DueParser.normalize("today 25:00", NOW)).isInstanceOf(UserInputError.class);
     }
+
+    @org.junit.jupiter.api.Test
+    void absurdRelativeTimesGiveAUsageErrorNotACrash() {
+        // regression for the counterexample DueParserProperties found
+        assertThatThrownBy(() -> DueParser.normalize("in 99999999999999 hours", NOW))
+                .isInstanceOf(UserInputError.class).hasMessageContaining("too far in the future");
+        assertThatThrownBy(() -> DueParser.normalize("in 123456789012345678901234 minutes", NOW))
+                .isInstanceOf(UserInputError.class);
+    }
 }

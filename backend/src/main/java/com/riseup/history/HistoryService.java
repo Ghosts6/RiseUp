@@ -102,15 +102,25 @@ public class HistoryService {
                 AlarmLogEntity l =
                         alarmLogs.findById(refId).filter(a -> a.getUserId().equals(userId))
                                 .orElseThrow(() -> new NotFoundException("Alarm log " + refId + " not found"));
-                yield Map.of("kind", "alarm", "id", l.getId(), "event", l.getEvent(), "details", l.getDetails());
+                yield logEntry("alarm", l.getId(), l.getEvent(), l.getDetails());
             }
             case "reminder" -> {
                 ReminderLogEntity l =
                         reminderLogs.findById(refId).filter(a -> a.getUserId().equals(userId))
                                 .orElseThrow(() -> new NotFoundException("Reminder log " + refId + " not found"));
-                yield Map.of("kind", "reminder", "id", l.getId(), "event", l.getEvent(), "details", l.getDetails());
+                yield logEntry("reminder", l.getId(), l.getEvent(), l.getDetails());
             }
             default -> throw new ValidationFailedException("Unknown history kind '" + kind + "'");
         };
+    }
+
+    /** Null-safe (Map.of rejects a null details/event and turned an explain request into a 500). */
+    private static Map<String, Object> logEntry(String kind, Object id, Object event, Object details) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("kind", kind);
+        m.put("id", id);
+        m.put("event", event);
+        m.put("details", details);
+        return m;
     }
 }

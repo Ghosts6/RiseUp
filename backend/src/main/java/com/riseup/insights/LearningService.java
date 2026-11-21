@@ -64,12 +64,14 @@ public class LearningService {
         profile.setVerificationStats(verification);
 
         Map<String, Object> alarmPatterns = new LinkedHashMap<>();
-        Map<Integer, Long> hourCounts = new LinkedHashMap<>();
+        Map<Integer, Long> hourCounts = new java.util.TreeMap<>();
+        // Log timestamps are naive UTC; the wake hour must be the user's local wall-clock hour
+        String tz = users.findById(userId).map(u -> u.getTimezone()).orElse("UTC");
         for (AlarmLogEntity log : logs) {
             if (!"verified".equals(log.getEvent()) || log.getCreatedAt() == null) {
                 continue;
             }
-            int hour = log.getCreatedAt().getHour();
+            int hour = com.riseup.time.TimeUtil.toLocal(log.getCreatedAt(), tz).getHour();
             hourCounts.merge(hour, 1L, Long::sum);
         }
         alarmPatterns.put("wake_hour_histogram", hourCounts);

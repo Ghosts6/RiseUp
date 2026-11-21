@@ -39,12 +39,20 @@ public final class HttpProviders {
         private final String model;
 
         public ClaudeProvider(String apiKey, String model) {
-            this.client =
+            this(apiKey, model, null);
+        }
+
+        /** {@code baseUrl} null = Anthropic's default endpoint; tests point it at a local fake server. */
+        ClaudeProvider(String apiKey, String model, String baseUrl) {
+            AnthropicOkHttpClient.Builder builder =
                     AnthropicOkHttpClient.builder()
                             .apiKey(apiKey)
                             .timeout(Duration.ofSeconds(45))
-                            .maxRetries(1)
-                            .build();
+                            .maxRetries(1);
+            if (baseUrl != null) {
+                builder.baseUrl(baseUrl);
+            }
+            this.client = builder.build();
             this.model = model;
         }
 
@@ -157,12 +165,21 @@ public final class HttpProviders {
     }
 
     public static class OpenAIProvider implements LLMProvider {
+        static final String DEFAULT_URL = "https://api.openai.com/v1/chat/completions";
+
         private final String apiKey;
         private final String model;
+        private final String url;
 
         public OpenAIProvider(String apiKey, String model) {
+            this(apiKey, model, DEFAULT_URL);
+        }
+
+        /** Tests point {@code url} at a local fake server. */
+        OpenAIProvider(String apiKey, String model, String url) {
             this.apiKey = apiKey;
             this.model = model;
+            this.url = url;
         }
 
         @Override
@@ -237,7 +254,7 @@ public final class HttpProviders {
         private String postChat(ObjectNode body) throws Exception {
             HttpRequest req =
                     HttpRequest.newBuilder()
-                            .uri(URI.create("https://api.openai.com/v1/chat/completions"))
+                            .uri(URI.create(url))
                             .header("Authorization", "Bearer " + apiKey)
                             .header("content-type", "application/json")
                             .timeout(Duration.ofSeconds(45))

@@ -144,7 +144,9 @@ public class ToolManager {
             return new ToolResult(false, "emergency_contact", "No consenting emergency contact");
         }
         String message =
-                "RiseUp alert: " + user.getName() + " is not responding to their alarm. Please check on them.";
+                "RiseUp alert: "
+                        + (user.getName() == null || user.getName().isBlank() ? "your contact" : user.getName())
+                        + " is not responding to their alarm. Please check on them.";
         ToolResult last = new ToolResult(false, "emergency_contact", "not attempted");
         for (int attempt = 1; attempt <= emergencyAttempts; attempt++) {
             last = twilio.execute(Map.of("action", "sms", "to", contact.getPhone(), "message", message));
@@ -164,7 +166,11 @@ public class ToolManager {
     public ToolResult sendPushNotification(UserEntity user, UserPreferencesEntity prefs, String title, String body) {
         String token = prefs.getPushToken();
         if (token == null || token.isBlank()) {
-            token = firebase.isMock() ? "web-" + user.getId() : null;
+            if (!firebase.isMock()) {
+                // Map.of(...) rejects a null token; a live push without a device token cannot be delivered anyway
+                return new ToolResult(false, "push", "No push token registered for this device");
+            }
+            token = "web-" + user.getId();
         }
         ToolResult result = firebase.execute(Map.of("token", token, "title", title, "body", body));
         result.setChannel("push");

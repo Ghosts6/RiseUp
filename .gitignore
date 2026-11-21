@@ -76,3 +76,6 @@ backend/bin/
 # Diagram sources — only the rendered PNG is committed
 docs/stage-2-implementation/uml/*.dot
 docs/stage-2-implementation/uml/*.svg
+
+# jqwik property-test run cache
+.jqwik-database

@@ -102,9 +102,12 @@ public class HistoryPage extends VBox {
 
     private HBox row(JsonNode item) {
         String kind = item.path("kind").asText("item");
-        int ref = item.path("ref_id").asInt();
-        String title = item.path("title").asText("");
-        String status = item.path("status").asText("");
+        // The API lists log entries as {kind, id, event, created_at, details}; /api/history/{kind}/{id} explains one
+        int ref = item.path("ref_id").asInt(item.path("id").asInt());
+        JsonNode details = item.path("details");
+        String title = item.path("title").asText(details.path("title").asText(details.path("label").asText(
+                details.path("method").asText(""))));
+        String status = item.path("status").asText(item.path("event").asText(""));
         String when = item.path("occurred_at").asText(
                 item.path("created_at").asText(item.path("timestamp").asText("")));
 
@@ -223,7 +226,7 @@ public class HistoryPage extends VBox {
         return row;
     }
 
-    private static String prettyKind(String kind) {
+    static String prettyKind(String kind) {
         if (kind == null || kind.isBlank()) {
             return "Item";
         }
@@ -240,7 +243,7 @@ public class HistoryPage extends VBox {
         return Character.toUpperCase(kind.charAt(0)) + kind.substring(1);
     }
 
-    private static String humanizeKey(String key) {
+    static String humanizeKey(String key) {
         String k = key.replace('_', ' ').trim();
         if (k.isEmpty()) {
             return key;
@@ -248,7 +251,7 @@ public class HistoryPage extends VBox {
         return Character.toUpperCase(k.charAt(0)) + k.substring(1);
     }
 
-    private static String friendlyNode(JsonNode node) {
+    static String friendlyNode(JsonNode node) {
         if (node == null || node.isNull()) {
             return "";
         }

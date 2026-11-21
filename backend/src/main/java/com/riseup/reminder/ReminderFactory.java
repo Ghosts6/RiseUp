@@ -62,9 +62,9 @@ public class ReminderFactory {
         r.setTitle(fields.get("title") == null ? "" : String.valueOf(fields.get("title")).strip());
         r.setNotes(fields.get("notes") == null ? null : String.valueOf(fields.get("notes")));
         r.setDueAt(dueAt);
-        r.setPriority(str(fields.get("priority"), "medium"));
+        r.setPriority(priority(fields.get("priority")));
         r.setCategory(str(fields.get("category"), "other"));
-        r.setRepeatPattern(str(fields.get("repeat_pattern"), "none"));
+        r.setRepeatPattern(repeat(fields.get("repeat_pattern")));
         r.setNotificationType(str(fields.get("notification_type"), "push"));
         r.setSource(source);
         r.setStatus("scheduled");
@@ -108,5 +108,26 @@ public class ReminderFactory {
 
     private static String str(Object v, String def) {
         return v == null ? def : String.valueOf(v);
+    }
+
+    static final java.util.Set<String> PRIORITIES = java.util.Set.of("low", "medium", "high", "critical");
+    static final java.util.Set<String> REPEATS = java.util.Set.of("none", "daily", "weekly", "weekdays");
+
+    /** Priority drives F09 ranking, so unknown values are rejected instead of stored. */
+    public static String priority(Object v) {
+        String p = str(v, "medium").strip().toLowerCase(java.util.Locale.ROOT);
+        if (!PRIORITIES.contains(p)) {
+            throw new ValidationFailedException("Priority must be low, medium, high, or critical", "priority");
+        }
+        return p;
+    }
+
+    /** Only patterns the scheduler can roll forward; anything else would fail later at completion time. */
+    public static String repeat(Object v) {
+        String p = str(v, "none").strip().toLowerCase(java.util.Locale.ROOT);
+        if (!REPEATS.contains(p)) {
+            throw new ValidationFailedException("Repeat must be none, daily, weekly, or weekdays", "repeat_pattern");
+        }
+        return p;
     }
 }

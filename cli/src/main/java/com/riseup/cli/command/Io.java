@@ -51,10 +51,23 @@ public class Io {
         if (line == null) throw new UserInputError(text + " (re-run with more detail)");
         return line.trim();
     }
+    /** Reads standard input (terminal or pipe); null at end of input. */
     private String readLine() {
-        Console c = System.console();
-        if (c != null) return c.readLine();
         if (scanner.hasNextLine()) return scanner.nextLine();
         return null;
+    }
+
+    /**
+     * True only when stdin is a real terminal. Since JDK 22 {@code System.console()} is non-null even for
+     * pipes and redirects, so it alone would make scripts look interactive.
+     */
+    public static boolean stdinIsTerminal() {
+        Console c = System.console();
+        if (c == null) return false;
+        try {
+            return (Boolean) Console.class.getMethod("isTerminal").invoke(c);
+        } catch (ReflectiveOperationException e) {
+            return true; // JDK < 22: a non-null console already means a terminal
+        }
     }
 }

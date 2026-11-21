@@ -15,8 +15,16 @@ jobs:
           distribution: temurin
           java-version: "23"
           cache: gradle
-      - name: Backend tests
+      - name: Backend tests (unit, integration, property-based) + coverage
         run: ./gradlew :backend:test --no-daemon
+      - name: Upload backend test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-reports
+          path: |
+            backend/build/reports/tests/test
+            backend/build/reports/jacoco/test
 
   cli:
     runs-on: ubuntu-latest
@@ -27,8 +35,16 @@ jobs:
           distribution: temurin
           java-version: "23"
           cache: gradle
-      - name: CLI compile
-        run: ./gradlew :cli:jar --no-daemon
+      - name: CLI tests (end-to-end, property-based) + coverage
+        run: ./gradlew :cli:test :cli:jar --no-daemon
+      - name: Upload CLI test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-reports
+          path: |
+            cli/build/reports/tests/test
+            cli/build/reports/jacoco/test
 
   gui:
     runs-on: ubuntu-latest
@@ -39,8 +55,16 @@ jobs:
           distribution: temurin
           java-version: "23"
           cache: gradle
-      - name: GUI compile
-        run: ./gradlew :gui:compileJava --no-daemon
+      - name: GUI tests (headless TestFX + Monocle, no display needed) + coverage
+        run: ./gradlew :gui:test --no-daemon
+      - name: Upload GUI test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gui-reports
+          path: |
+            gui/build/reports/tests/test
+            gui/build/reports/jacoco/test
 
   postgres-migrate:
     runs-on: ubuntu-latest

@@ -184,6 +184,7 @@ public class RecommendationService {
         RecommendationEntity r =
                 recommendations.findByIdAndUserId(recId, userId)
                         .orElseThrow(() -> new NotFoundException("Recommendation " + recId + " not found"));
+        requirePending(r);
         r.setStatus("accepted");
         UserPreferencesEntity prefs = prefsRepo.findById(userId).orElseThrow();
         Object delay = r.getChange().get("checkin_delay_minutes");
@@ -203,7 +204,16 @@ public class RecommendationService {
         RecommendationEntity r =
                 recommendations.findByIdAndUserId(recId, userId)
                         .orElseThrow(() -> new NotFoundException("Recommendation " + recId + " not found"));
+        requirePending(r);
         r.setStatus("dismissed");
         return recommendations.save(r);
+    }
+
+    /** Accepting twice would re-apply the change; dismissing after accepting would hide an applied change. */
+    private static void requirePending(RecommendationEntity r) {
+        if (r.getStatus() != null && !"pending".equals(r.getStatus())) {
+            throw new com.riseup.error.ConflictException(
+                    "Recommendation " + r.getId() + " is already " + r.getStatus());
+        }
     }
 }

@@ -14,18 +14,28 @@ import org.slf4j.LoggerFactory;
 public final class LiveAdapters {
     private static final Logger log = LoggerFactory.getLogger(LiveAdapters.class);
     private static final HttpClient HTTP = HttpClient.newHttpClient();
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
 
     private LiveAdapters() {}
 
     public static class TwilioClient implements Tool {
+        static final String DEFAULT_BASE = "https://api.twilio.com";
+
         private final String sid;
         private final String token;
         private final String from;
+        private final String base;
 
         public TwilioClient(String sid, String token, String from) {
+            this(sid, token, from, DEFAULT_BASE);
+        }
+
+        /** Tests point {@code base} at a local fake server. */
+        TwilioClient(String sid, String token, String from, String base) {
             this.sid = sid;
             this.token = token;
             this.from = from;
+            this.base = base;
         }
 
         @Override
@@ -42,12 +52,12 @@ public final class LiveAdapters {
                 String path = "call".equals(action) ? "Calls.json" : "Messages.json";
                 String body =
                         "call".equals(action)
-                                ? "To=" + enc(to) + "&From=" + enc(from) + "&Twiml=" + enc("<Response><Say>" + message + "</Say></Response>")
+                                ? "To=" + enc(to) + "&From=" + enc(from) + "&Twiml=" + enc("<Response><Say>" + xml(message) + "</Say></Response>")
                                 : "To=" + enc(to) + "&From=" + enc(from) + "&Body=" + enc(message);
                 String auth = Base64.getEncoder().encodeToString((sid + ":" + token).getBytes(StandardCharsets.UTF_8));
                 HttpRequest req =
                         HttpRequest.newBuilder()
-                                .uri(URI.create("https://api.twilio.com/2010-04-01/Accounts/" + sid + "/" + path))
+                                .uri(URI.create(base + "/2010-04-01/Accounts/" + sid + "/" + path))
                                 .header("Authorization", "Basic " + auth)
                                 .header("Content-Type", "application/x-www-form-urlencoded")
                                 .POST(HttpRequest.BodyPublishers.ofString(body))
@@ -62,6 +72,12 @@ public final class LiveAdapters {
 
         private static String enc(String s) {
             return java.net.URLEncoder.encode(s, StandardCharsets.UTF_8);
+        }
+
+        /** Text spoken inside TwiML must be XML-escaped, or "&" / "<" make Twilio reject the call. */
+        static String xml(String s) {
+            return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                    .replace("\"", "&quot;").replace("'", "&apos;");
         }
     }
 
@@ -82,7 +98,11 @@ public final class LiveAdapters {
         @Override
         public ToolResult execute(Map<String, Object> payload) {
             try {
-                String json = "{\"notification\":\"" + String.valueOf(payload.getOrDefault("message", "")).replace("\"", "\\\"") + "\",\"accessCode\":\"" + apiKey + "\"}";
+                // Serialise properly: newlines/backslashes in the message used to produce invalid JSON
+                Map<String, Object> bodyMap = new java.util.LinkedHashMap<>();
+                bodyMap.put("notification", String.valueOf(payload.getOrDefault("message", "")));
+                bodyMap.put("accessCode", apiKey);
+                String json = JSON.writeValueAsString(bodyMap);
                 HttpRequest req =
                         HttpRequest.newBuilder()
                                 .uri(URI.create(url))

@@ -274,7 +274,7 @@ public class DashboardPage extends VBox {
         return row;
     }
 
-    private static boolean isClosed(String status) {
+    static boolean isClosed(String status) {
         String s = status.toLowerCase(java.util.Locale.ROOT);
         return s.contains("complete") || s.contains("done") || s.contains("cancelled");
     }
@@ -413,7 +413,7 @@ public class DashboardPage extends VBox {
         return row;
     }
 
-    private static boolean isRinging(String status) {
+    static boolean isRinging(String status) {
         if (status == null) {
             return false;
         }
@@ -421,7 +421,7 @@ public class DashboardPage extends VBox {
         return s.contains("ring") || s.contains("escalat") || "snoozed".equals(s);
     }
 
-    private static String friendlyTime(String hhmm) {
+    static String friendlyTime(String hhmm) {
         try {
             var t = java.time.LocalTime.parse(hhmm);
             int h = t.getHour() % 12;
@@ -434,7 +434,7 @@ public class DashboardPage extends VBox {
         }
     }
 
-    private static String prettyRepeat(String pattern) {
+    static String prettyRepeat(String pattern) {
         if (pattern == null || "once".equalsIgnoreCase(pattern)) {
             return "Once";
         }
@@ -444,7 +444,7 @@ public class DashboardPage extends VBox {
         return pattern.substring(0, 1).toUpperCase() + pattern.substring(1);
     }
 
-    private static String prettyChallenge(String raw) {
+    static String prettyChallenge(String raw) {
         if (raw == null) {
             return "Math";
         }

@@ -30,9 +30,14 @@ public final class DueParser {
         }
         Matcher rel = RELATIVE.matcher(s);
         if (rel.matches()) {
-            long n = Long.parseLong(rel.group(1));
-            LocalDateTime due = rel.group(2).startsWith("h") ? now.plusHours(n) : now.plusMinutes(n);
-            return due.format(OUT);
+            try {
+                long n = Long.parseLong(rel.group(1));
+                LocalDateTime due = rel.group(2).startsWith("h") ? now.plusHours(n) : now.plusMinutes(n);
+                return due.format(OUT);
+            } catch (NumberFormatException | java.time.DateTimeException e) {
+                // e.g. "in 99999999999 hours": beyond any representable date (found by property testing)
+                throw new UserInputError("--due '" + raw + "' is too far in the future");
+            }
         }
         Matcher dt = DAY_TIME.matcher(s);
         if (dt.matches()) {

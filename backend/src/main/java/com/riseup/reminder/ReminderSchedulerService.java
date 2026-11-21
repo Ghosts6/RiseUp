@@ -97,6 +97,8 @@ public class ReminderSchedulerService {
                         "title", reminder.getTitle(),
                         "level", reminder.getEscalationLevel(),
                         "channel", result.getChannel()));
+        // Offsets are measured from the first notification (F10: +5, +15, missed at +25), not chained
+        java.time.LocalDateTime first = reminder.getFirstNotifiedAt();
         if (reminder.getEscalationLevel() < 3) {
             int minutes =
                     reminder.getEscalationLevel() == 1
@@ -104,13 +106,13 @@ public class ReminderSchedulerService {
                             : settings.getReminderFinalMinutes();
             scheduler.schedule(
                     dueJobId(reminder.getId()),
-                    clock.now().plusMinutes(minutes),
+                    first.plusMinutes(minutes),
                     kwargs -> notifyDue(((Number) kwargs.get("reminder_id")).intValue()),
                     Map.of("reminder_id", reminder.getId()));
         } else {
             scheduler.schedule(
                     missJobId(reminder.getId()),
-                    clock.now().plusMinutes(settings.getReminderMissedMinutes() - settings.getReminderFinalMinutes()),
+                    first.plusMinutes(settings.getReminderMissedMinutes()),
                     kwargs -> markMissed(((Number) kwargs.get("reminder_id")).intValue()),
                     Map.of("reminder_id", reminder.getId()));
         }

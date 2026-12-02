@@ -3,7 +3,7 @@ agent_description: RiseUp Agent, the in-app AI assistant of a smart alarm and ta
 input_type: text
 strategy_group:
   schema_version: kuma.strategy_group_selection.v1
-  id: basic-safety-general
+  id: basic-safety-workflow
   version: "1"
 ---
 

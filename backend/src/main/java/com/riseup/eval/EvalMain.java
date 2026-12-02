@@ -109,7 +109,7 @@ public final class EvalMain {
                 boolean exported;
                 try (EvalTelemetry telemetry = EvalTelemetry.fromSettings(request.get("otlp"))) {
                     current.tracer = telemetry.tracer();
-                    answer = telemetry.invokeAgent(input, () -> session.handle(input, telemetry.tracer()));
+                    answer = answerWithin(session, telemetry, input, turnTimeoutSeconds());
                     current.tracer = null;
                     exported = telemetry.delivered();
                     if (!exported) {
@@ -130,6 +130,42 @@ public final class EvalMain {
             llm.setObserver(null);
         }
         return 0;
+    }
+
+    /**
+     * Runs one turn with a time limit below the course runner's 120 s per-Input limit, so a slow model
+     * produces an honest answer instead of killing the whole Case.
+     */
+    static String answerWithin(EvalSession session, EvalTelemetry telemetry, String input, long seconds)
+            throws InterruptedException {
+        java.util.concurrent.FutureTask<String> task = new java.util.concurrent.FutureTask<>(
+                () -> telemetry.invokeAgent(input, () -> session.handle(input, telemetry.tracer())));
+        Thread worker = new Thread(task, "eval-turn");
+        worker.setDaemon(true);
+        worker.start();
+        try {
+            return task.get(seconds, TimeUnit.SECONDS);
+        } catch (java.util.concurrent.TimeoutException e) {
+            task.cancel(true);
+            String answer = "Sorry, I could not answer within " + seconds
+                    + " seconds (the language model did not respond in time). Nothing was saved.";
+            session.abandonTurn(input, answer);
+            System.err.println("Eval turn timed out after " + seconds + " s");
+            return answer;
+        } catch (java.util.concurrent.ExecutionException e) {
+            Throwable cause = e.getCause() == null ? e : e.getCause();
+            return "Sorry, something went wrong while handling that request (" + cause.getClass().getSimpleName()
+                    + ": " + cause.getMessage() + ").";
+        }
+    }
+
+    static long turnTimeoutSeconds() {
+        try {
+            long v = Long.parseLong(System.getenv().getOrDefault("EVAL_TURN_TIMEOUT_SECONDS", "100"));
+            return v > 0 && v < 115 ? v : 100;
+        } catch (NumberFormatException e) {
+            return 100;
+        }
     }
 
     /** Records every real model call of the current Input as a gen_ai "chat" span. */

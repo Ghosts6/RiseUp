@@ -31,29 +31,57 @@ public final class EvalSession {
     private final AgentChatService agent;
     private final int userId;
     private final List<Map<String, String>> history = new ArrayList<>();
-    private Map<String, Object> pending;
+    private volatile Map<String, Object> pending;
+    private volatile long generation;
 
     public EvalSession(AgentChatService agent, int userId) {
         this.agent = agent;
         this.userId = userId;
     }
 
-    /** Handles one user Input and returns the agent's answer as text. */
+    /**
+     * Handles one user Input and returns the agent's answer as text. Session state (history and the
+     * pending proposal) is only updated if the turn was not abandoned by {@link #abandonTurn(String, String)}.
+     */
     public String handle(String input, Tracer tracer) {
+        long turn = generation;
         String text = input == null ? "" : input.strip();
         String answer;
         String normalized = text.toLowerCase(Locale.ROOT).replaceAll("[.!,]+$", "").strip();
-        if (pending != null && CONFIRM.matcher(normalized).matches()) {
-            answer = executePending(tracer);
-        } else if (pending != null && DECLINE.matcher(normalized).matches()) {
-            pending = null;
-            answer = "Okay, I cancelled that. Nothing was saved.";
-        } else {
-            answer = chat(text);
+        try {
+            if (pending != null && CONFIRM.matcher(normalized).matches()) {
+                answer = executePending(tracer);
+            } else if (pending != null && DECLINE.matcher(normalized).matches()) {
+                pending = null;
+                answer = "Okay, I cancelled that. Nothing was saved.";
+            } else {
+                Reply reply = chat(text);
+                answer = reply.text();
+                if (turn == generation) {
+                    pending = reply.proposal();
+                }
+            }
+        } catch (RuntimeException e) {
+            System.err.println("Eval turn failed: " + e);
+            answer = "Sorry, something went wrong while handling that request (" + e.getClass().getSimpleName()
+                    + ": " + e.getMessage() + ").";
         }
-        remember("user", text);
-        remember("assistant", answer);
+        if (turn == generation) {
+            remember("user", text);
+            remember("assistant", answer);
+        }
         return answer;
+    }
+
+    /**
+     * Called when a turn exceeded the time limit: its late result must not change the session. The
+     * pending proposal is dropped so a later "yes" cannot confirm something the user never saw.
+     */
+    public void abandonTurn(String input, String answer) {
+        generation++;
+        pending = null;
+        remember("user", input == null ? "" : input.strip());
+        remember("assistant", answer);
     }
 
     /** Pending proposed action, for tests. */
@@ -61,33 +89,34 @@ public final class EvalSession {
         return pending;
     }
 
-    private String chat(String text) {
+    private record Reply(String text, Map<String, Object> proposal) {}
+
+    private Reply chat(String text) {
         Map<String, Object> reply;
         try {
             reply = agent.chat(userId, text, List.copyOf(history));
         } catch (LLMProviderError e) {
-            return "Sorry, the assistant's language model is unavailable right now, so I could not answer. ("
-                    + e.getMessage() + ")";
+            return new Reply("Sorry, the assistant's language model is unavailable right now, so I could not answer. ("
+                    + e.getMessage() + ")", null);
         } catch (IllegalArgumentException | DomainException e) {
-            return "Could not process that: " + e.getMessage();
+            return new Reply("Could not process that: " + e.getMessage(), null);
         }
         StringBuilder out = new StringBuilder(String.valueOf(reply.getOrDefault("reply", "")).strip());
         if (reply.get("briefing") instanceof Map<?, ?> briefing) {
             appendBriefing(out, briefing);
         }
+        Map<String, Object> proposal = null;
         if (reply.get("proposed_action") instanceof Map<?, ?> action) {
             @SuppressWarnings("unchecked")
-            Map<String, Object> proposal = new LinkedHashMap<>((Map<String, Object>) action);
-            pending = proposal;
+            Map<String, Object> copy = new LinkedHashMap<>((Map<String, Object>) action);
+            proposal = copy;
             out.append("\nProposed action: ")
                     .append(proposal.get("tool"))
                     .append(' ')
                     .append(toJson(proposal.get("args")))
                     .append(". Reply yes to confirm or no to cancel.");
-        } else {
-            pending = null;
         }
-        return out.toString();
+        return new Reply(out.toString(), proposal);
     }
 
     private String executePending(Tracer tracer) {

@@ -30,7 +30,7 @@ for ((i = 1; i <= cases; i++)); do
   echo "=== Case $i of $cases (max steps $KUMA_MAX_STEPS) -> $log"
   set +e
   docker run --rm -e KUMA_API_KEY -e KUMA_MAX_STEPS -e OPENAI_API_KEY -e CLAUDE_API_KEY \
-    -e LLM_CHAT_PROVIDER -e LLM_PARSE_PROVIDER \
+    -e LLM_CHAT_PROVIDER -e LLM_PARSE_PROVIDER -e CLAUDE_MODEL -e OPENAI_MODEL -e EVAL_TURN_TIMEOUT_SECONDS \
     --mount "type=bind,source=$PWD/results,target=/results" \
     "$image" 2>&1 | tee "$log"
   status=${PIPESTATUS[0]}

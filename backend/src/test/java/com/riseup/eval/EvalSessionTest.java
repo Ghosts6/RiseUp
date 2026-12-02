@@ -146,4 +146,27 @@ class EvalSessionTest {
                 "You have 1 alarm and 1 open task for today.\n- alarm 06:45 Gym (scheduled)"
                         + "\n- task 2026-12-01 18:00 Buy milk (low)");
     }
+
+    @Test
+    void unexpectedErrorBecomesAnHonestAnswerInsteadOfACrash() {
+        when(agent.chat(eq(7), anyString(), any())).thenThrow(new IllegalStateException("boom"));
+
+        assertThat(session.handle("hello", tracer))
+                .isEqualTo("Sorry, something went wrong while handling that request (IllegalStateException: boom).");
+    }
+
+    @Test
+    void slowTurnTimesOutAndItsLateProposalIsDiscarded() throws Exception {
+        when(agent.chat(eq(7), anyString(), any())).thenAnswer(inv -> {
+            Thread.sleep(1500);
+            return Map.of("reply", "late", "proposed_action", Map.of("tool", "create_alarm", "args", ALARM_ARGS));
+        });
+
+        String out = EvalMain.answerWithin(session, EvalTelemetry.disabled(), "Set an alarm", 1);
+        Thread.sleep(1200); // let the abandoned turn finish
+
+        assertThat(out).startsWith("Sorry, I could not answer within 1 seconds").endsWith("Nothing was saved.");
+        assertThat(session.pending()).isNull();
+        verify(agent, never()).executeTool(anyInt(), anyString(), any());
+    }
 }

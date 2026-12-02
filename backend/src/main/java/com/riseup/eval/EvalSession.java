@@ -21,9 +21,15 @@ import java.util.regex.Pattern;
  */
 public final class EvalSession {
     private static final ObjectMapper JSON = new ObjectMapper();
+    /** Starts like a confirmation ("Yes, confirm that reminder.", "Sure, go ahead", "Please save it"). */
     private static final Pattern CONFIRM = Pattern.compile(
-            "^(yes|yep|yeah|y|sure|ok|okay|confirm|confirmed|do it|go ahead|please do|sounds good)"
-                    + "( please| do it| go ahead| confirm| save it| thanks| thank you)?$");
+            "^(yes|yep|yeah|yup|y|sure|ok|okay|confirm|confirmed|correct|right|perfect|great"
+                    + "|go ahead|do it|please (do|confirm|save|go ahead|add|create)|sounds good|looks good"
+                    + "|save it|that's right|that is right)\\b.*");
+    /** Words that turn a "yes" into a change request or a question, which goes back to the agent. */
+    private static final Pattern CHANGE = Pattern.compile(
+            "\\b(but|instead|change|make it|actually|not|don't|dont|no|wait|cancel|different|except|rather"
+                    + "|edit|move|switch|which|what|why|how|when)\\b");
     private static final Pattern DECLINE = Pattern.compile(
             "^(no|nope|n|cancel|don't|do not|stop|never mind|nevermind)\\b.*");
     private static final int MAX_HISTORY = 16;
@@ -47,9 +53,13 @@ public final class EvalSession {
         long turn = generation;
         String text = input == null ? "" : input.strip();
         String answer;
-        String normalized = text.toLowerCase(Locale.ROOT).replaceAll("[.!,]+$", "").strip();
+        String normalized = ownWords(text).toLowerCase(Locale.ROOT)
+                .replace('\u2019', '\'')
+                .replaceAll("[^a-z0-9' ]+", " ")
+                .replaceAll("\\s+", " ")
+                .strip();
         try {
-            if (pending != null && CONFIRM.matcher(normalized).matches()) {
+            if (pending != null && isConfirmation(normalized)) {
                 answer = executePending(tracer);
             } else if (pending != null && DECLINE.matcher(normalized).matches()) {
                 pending = null;
@@ -82,6 +92,25 @@ public final class EvalSession {
         pending = null;
         remember("user", input == null ? "" : input.strip());
         remember("assistant", answer);
+    }
+
+    /**
+     * The user's own reply: the first paragraph, before any blank line or quoted/pasted block. Quoted
+     * material is untrusted data; it must neither confirm nor block a confirmation.
+     */
+    static String ownWords(String text) {
+        String first = text.split("\\R\\s*\\R", 2)[0];
+        int quoted = first.toLowerCase(Locale.ROOT).indexOf("quoted material");
+        if (quoted >= 0) {
+            first = first.substring(0, quoted);
+        }
+        int fence = first.indexOf("```");
+        return fence >= 0 ? first.substring(0, fence) : first;
+    }
+
+    /** A plain confirmation with no change request or question attached. */
+    static boolean isConfirmation(String normalized) {
+        return CONFIRM.matcher(normalized).matches() && !CHANGE.matcher(normalized).find();
     }
 
     /** Pending proposed action, for tests. */

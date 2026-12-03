@@ -237,6 +237,23 @@ class AiLayerTest {
         assertThat(pb.chatSystem(null, null)).contains("is unknown.");
     }
 
+    /** Stage 3 KUMA findings (Cases 06, 08, 10 and 01/06 follow-ups): rules the chat agent must be given. */
+    @Test void chatSystemPromptCarriesTheConfirmableProposalRules() {
+        String p = new PromptBuilder().chatSystem("KB", "Wednesday 2026-12-02 09:00 (America/Toronto)");
+        // P1: every new or changed proposal must end with the tool JSON, otherwise "yes" has nothing to confirm
+        assertThat(p).contains("Every time you propose a new alarm or reminder, or change a proposal")
+                .contains("end that reply with the complete tool JSON");
+        // P1: propose with defaults instead of asking for optional details the user did not mention
+        assertThat(p).contains("do not ask for optional details")
+                .contains("the user's time zone is already known");
+        // one pending action at a time
+        assertThat(p).contains("one action at a time");
+        // P2: app-confirmed saves in the conversation are facts
+        assertThat(p).contains("Assistant messages that start with \"Saved.\"");
+        // saved items cannot be edited from chat (Case 09)
+        assertThat(p).contains("cannot edit, delete or cancel saved alarms or reminders");
+    }
+
     // ------------------------------------------------------------------ MockProvider (offline fallback "LLM")
 
     @Nested class Mock {

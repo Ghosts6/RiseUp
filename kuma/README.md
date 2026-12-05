@@ -8,6 +8,9 @@ This folder holds the course's KUMA Java template, adapted to RiseUp Agent (the 
 | `Dockerfile` | Course runner image, with a Java 23 runtime for our JAR |
 | `evaluate.py`, `preflight.py`, `java_session.py`, `local_model.py`, `check_kuma.py` | Provided by the course, unchanged |
 | `run-official.sh` | Runs N official Cases one after another, asking for the KUMA key once |
+| `run-with-retry.sh` | Retries only when the hosted service fails **before** a Case is generated (busy); stops on any later failure |
+| `case_facts.py` | Prints a run's inputs, answers, model/tool spans and Judge verdicts (used for the analyses) |
+| `replay_case.sh` | Replays an official Case's inputs through the local preflight (no credits) for before/after checks |
 | `java-example/`, `READ-ME-FIRST.txt`, `KUMA-Guide.pdf` | Course reference material |
 | `my-agent.jar`, `results/` | Built and generated locally; not committed (curated evidence is in `docs/stage-3-testing/kuma-evidence/`) |
 

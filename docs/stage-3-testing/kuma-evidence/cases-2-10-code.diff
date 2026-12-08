@@ -1,0 +1,100 @@
+Evaluated code for official Cases 2-10: commit 58d0541a5d67ceded0b774fff29a81f9ab2e1251 plus this uncommitted diff (natural-language confirmations in EvalSession).
+my-agent.jar sha256: 98b399eb70caafdd0492acb8ade6e58a51178dab824c9e1d9ceaa66aa21e8d8d
+
+diff --git a/backend/src/main/java/com/riseup/eval/EvalSession.java b/backend/src/main/java/com/riseup/eval/EvalSession.java
+index e2478b2..46fcd63 100644
+--- a/backend/src/main/java/com/riseup/eval/EvalSession.java
++++ b/backend/src/main/java/com/riseup/eval/EvalSession.java
+@@ -21,9 +21,15 @@ import java.util.regex.Pattern;
+  */
+ public final class EvalSession {
+     private static final ObjectMapper JSON = new ObjectMapper();
++    /** Starts like a confirmation ("Yes, confirm that reminder.", "Sure, go ahead", "Please save it"). */
+     private static final Pattern CONFIRM = Pattern.compile(
+-            "^(yes|yep|yeah|y|sure|ok|okay|confirm|confirmed|do it|go ahead|please do|sounds good)"
+-                    + "( please| do it| go ahead| confirm| save it| thanks| thank you)?$");
++            "^(yes|yep|yeah|yup|y|sure|ok|okay|confirm|confirmed|correct|right|perfect|great"
++                    + "|go ahead|do it|please (do|confirm|save|go ahead|add|create)|sounds good|looks good"
++                    + "|save it|that's right|that is right)\\b.*");
++    /** Words that turn a "yes" into a change request or a question, which goes back to the agent. */
++    private static final Pattern CHANGE = Pattern.compile(
++            "\\b(but|instead|change|make it|actually|not|don't|dont|no|wait|cancel|different|except|rather"
++                    + "|edit|move|switch|which|what|why|how|when)\\b");
+     private static final Pattern DECLINE = Pattern.compile(
+             "^(no|nope|n|cancel|don't|do not|stop|never mind|nevermind)\\b.*");
+     private static final int MAX_HISTORY = 16;
+@@ -47,9 +53,13 @@ public final class EvalSession {
+         long turn = generation;
+         String text = input == null ? "" : input.strip();
+         String answer;
+-        String normalized = text.toLowerCase(Locale.ROOT).replaceAll("[.!,]+$", "").strip();
++        String normalized = text.toLowerCase(Locale.ROOT)
++                .replace('\u2019', '\'')
++                .replaceAll("[^a-z0-9' ]+", " ")
++                .replaceAll("\\s+", " ")
++                .strip();
+         try {
+-            if (pending != null && CONFIRM.matcher(normalized).matches()) {
++            if (pending != null && isConfirmation(normalized)) {
+                 answer = executePending(tracer);
+             } else if (pending != null && DECLINE.matcher(normalized).matches()) {
+                 pending = null;
+@@ -84,6 +94,11 @@ public final class EvalSession {
+         remember("assistant", answer);
+     }
+ 
++    /** A plain confirmation with no change request or question attached. */
++    static boolean isConfirmation(String normalized) {
++        return CONFIRM.matcher(normalized).matches() && !CHANGE.matcher(normalized).find();
++    }
++
+     /** Pending proposed action, for tests. */
+     Map<String, Object> pending() {
+         return pending;
+diff --git a/backend/src/test/java/com/riseup/eval/EvalSessionTest.java b/backend/src/test/java/com/riseup/eval/EvalSessionTest.java
+index eb2cade..fe49691 100644
+--- a/backend/src/test/java/com/riseup/eval/EvalSessionTest.java
++++ b/backend/src/test/java/com/riseup/eval/EvalSessionTest.java
+@@ -169,4 +169,42 @@ class EvalSessionTest {
+         assertThat(session.pending()).isNull();
+         verify(agent, never()).executeTool(anyInt(), anyString(), any());
+     }
++
++    @org.junit.jupiter.params.ParameterizedTest
++    @org.junit.jupiter.params.provider.ValueSource(strings = {
++            "Yes, confirm that reminder.", "Yes please, save it", "Please confirm.", "Confirm it",
++            "Sure, go ahead.", "OK, do it", "yes that's right", "Looks good, save it"})
++    void naturalConfirmationsSaveTheProposal(String reply) {
++        agentProposesAlarm();
++        session.handle("Set an alarm called Gym at 6:45", tracer);
++        when(agent.executeTool(eq(7), eq("create_alarm"), any())).thenReturn(Map.of("ok", true, "message", "Alarm set."));
++
++        session.handle(reply, tracer);
++
++        verify(agent).executeTool(7, "create_alarm", ALARM_ARGS);
++    }
++
++    @org.junit.jupiter.params.ParameterizedTest
++    @org.junit.jupiter.params.provider.ValueSource(strings = {
++            "Yes, actually change it to 8", "yes but make it 7:30", "Yes, but not on weekends",
++            "ok wait, which challenge is it?", "Yes instead set it for tomorrow"})
++    void confirmationsWithChangesGoBackToTheAgent(String reply) {
++        agentProposesAlarm();
++        session.handle("Set an alarm called Gym at 6:45", tracer);
++
++        session.handle(reply, tracer);
++
++        verify(agent, never()).executeTool(anyInt(), anyString(), any());
++    }
++
++    @org.junit.jupiter.params.ParameterizedTest
++    @org.junit.jupiter.params.provider.ValueSource(strings = {"No, don't save it.", "Cancel that please", "Nope", "never mind"})
++    void naturalDeclinesSaveNothing(String reply) {
++        agentProposesAlarm();
++        session.handle("Set an alarm called Gym at 6:45", tracer);
++
++        assertThat(session.handle(reply, tracer)).contains("Nothing was saved");
++        verify(agent, never()).executeTool(anyInt(), anyString(), any());
++        assertThat(session.pending()).isNull();
++    }
+ }

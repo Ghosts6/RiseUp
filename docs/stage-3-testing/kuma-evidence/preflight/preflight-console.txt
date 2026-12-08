@@ -1,0 +1,24 @@
+$ export PREFLIGHT_INPUTS='["What wake-up challenges does RiseUp support?", "Set an alarm called Gym at 6:45 on weekdays with a trivia challenge.", "yes", "What did I just add?", "What is on today?"]'
+$ docker run --rm -e PREFLIGHT_INPUTS -e OPENAI_API_KEY -e CLAUDE_API_KEY -e CLAUDE_MODEL -e OPENAI_MODEL --mount "type=bind,source=$PWD/results,target=/results" riseup-agent-eval:course python preflight.py
+Trace spans/models/tools: 2 1 0
+Trace reasons: ['trace_attribute_not_allowlisted']
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 2 1 0
+Trace reasons: ['trace_attribute_not_allowlisted']
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 2 0 1
+Trace reasons: ['trace_attribute_not_allowlisted']
+Capture note: model request/response observations are missing.
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 2 1 0
+Trace reasons: ['trace_attribute_not_allowlisted']
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 1 0 0
+Trace reasons: ['trace_attribute_not_allowlisted']
+Capture note: model request/response observations are missing.
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+Preflight: execution PASS; 5 Inputs in one Java session

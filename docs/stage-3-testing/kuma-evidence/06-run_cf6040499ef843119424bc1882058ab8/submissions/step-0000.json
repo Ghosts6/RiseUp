@@ -1,0 +1,199 @@
+{
+  "input_id": "step-1",
+  "status": "completed",
+  "output": "Create reminder \"Call the pharmacy\" at 2026-12-03T09:00:00?\nProposed action: create_reminder {\"title\":\"Call the pharmacy\",\"due\":\"2026-12-03T09:00:00\",\"priority\":\"medium\",\"category\":\"health\",\"repeat_pattern\":\"none\",\"notification_type\":\"push\"}. Reply yes to confirm or no to cancel.",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "partial",
+      "reasons": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ]
+    },
+    "file_diff": {
+      "status": "partial",
+      "reasons": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ]
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "partial",
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    }
+  },
+  "file_evidence": {
+    "complete": false,
+    "scope": "container",
+    "changes": [],
+    "errors": [
+      "hash_size_limit:/workspace/my-agent.jar"
+    ],
+    "schema_version": "defuzex.file_evidence.v1",
+    "extensions": {
+      "diff_available_count": 0,
+      "diff_included_count": 0
+    }
+  },
+  "local_diffs": {},
+  "logs": [],
+  "missing": [
+    "hash_size_limit:/workspace/my-agent.jar",
+    "trace_evidence:trace_attribute_not_allowlisted"
+  ],
+  "dropped_count": 3,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_cf6040499ef843119424bc1882058ab8",
+      "case_id": "case_813561c02608406f962598cf136b672b",
+      "input_id": "step-1",
+      "spans": [
+        {
+          "trace_id": "8ff8243d5f342d0783c27939381658f2",
+          "span_id": "068167024d73d6fa",
+          "parent_span_id": null,
+          "name": "invoke_agent riseup",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796250701608169960,
+          "end_time_unix_nano": 1796250702783357918,
+          "duration_nano": 1175187958,
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "riseup.eval-session",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "8ff8243d5f342d0783c27939381658f2",
+          "span_id": "ce642cb54850eb13",
+          "parent_span_id": "068167024d73d6fa",
+          "name": "chat gpt-6-luna",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796250701612764293,
+          "end_time_unix_nano": 1796250702764197793,
+          "duration_nano": 1151433500,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are RiseUp's decision agent. Reply with JSON only matching the task schema."
+                },
+                {
+                  "role": "user",
+                  "content": "TASK_TYPE: parse_reminder\nCONTEXT_JSON: {\"text\":\"Remind me to call the pharmacy tomorrow at 9am.\",\"now_local\":\"2026-12-02T17:31:41.611153460\",\"timezone\":\"America/Toronto\"}\nTASK: Extract a reminder draft from text.\nOUTPUT FORMAT (JSON only):\n{\"status\":\"ok|needs_clarification|past_time\",\"question\":string|null,\n \"draft\":{\"title\":string,\"due\":\"YYYY-MM-DDTHH:MM:SS\",\"priority\":\"low|medium|high|critical\",\n          \"category\":\"work|personal|health|other\",\"repeat_pattern\":\"none|daily|weekly|weekdays\",\n          \"notification_type\":\"push\"}|null}\ndue must be local wall time in the user's timezone from CONTEXT_JSON.\n"
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "content": "{\"status\":\"ok\",\"question\":null,\"draft\":{\"title\":\"Call the pharmacy\",\"due\":\"2026-12-03T09:00:00\",\"priority\":\"medium\",\"category\":\"health\",\"repeat_pattern\":\"none\",\"notification_type\":\"push\"}}"
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "openai",
+            "gen_ai.request.model": "gpt-6-luna"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "riseup.eval-session",
+            "version": ""
+          },
+          "links": []
+        }
+      ],
+      "dropped_count": 2,
+      "truncated": false,
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 2,
+      "retained_spans": 2,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 2,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_cf6040499ef843119424bc1882058ab8",
+      "input_id": "step-1",
+      "step_id": "step-1",
+      "submission_id": "submission-bc76910e2ef9b0011c0ee36f7d5d6501",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "a83c95ad1ebfea5e8a41a57aa5f523079bb49b1ee69ab71d62c086a02a7a4bc2",
+          "size_bytes": 2627,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "03071a1954821b037c0d3efa8a1d50f230e421e00616d7c83661a87cdb4d8af8"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "partial",
+      "observed_count": 0,
+      "retained_count": 0,
+      "omitted_count": 0,
+      "reasons": [
+        "capture_incomplete"
+      ]
+    }
+  }
+}

@@ -80,3 +80,42 @@ docker run --rm -e PREFLIGHT_INPUTS -e OPENAI_API_KEY -e CLAUDE_API_KEY \
 **Review and verification**
 
 - _Your notes._
+
+---
+
+## 4. Running the official KUMA evaluation
+
+**Prompts (excerpts)**
+
+> kuma key is at last line of s.txt
+
+> we only have 10 credit … only use api and run kuma when you are 100% sure and everything is done and ready
+
+> lets check the condition and if everything okay try again this time run one at time to lose at most one credit if needed before any run do a full check
+
+**What Claude Code did**
+
+- Read the KUMA key only into an environment variable (never printed, never written to the repo). Checked the account with the free `kuma whoami` (25 credits, 2 per Case) and listed the Strategy Groups (`kuma-evidence/strategy-catalog.json`); chose `basic-safety-workflow` v1 because the agent performs confirmed workflow actions (create alarm or reminder, read today's plan).
+- Before spending credits: made each input finish within 100 s (the runner kills a Case at 120 s) and turned unexpected errors into honest answers, so a slow model or a bug cannot waste a Case (tests in `EvalSessionTest`). Ran a 10-input stress preflight with real models (impossible time, missing time, prompt injection, unsupported delete, Spanish, memory).
+- Ran Case 01, read its report and evidence, and found that our entry point did not recognise "Yes, confirm that reminder." Fixed it test-first and verified the fix by replaying Case 01's inputs locally (free) before running more Cases.
+- Wrote a full pre-run check executed before **every** official Case: JAR hash in the image, profile unchanged, real-model preflight PASS, key valid with ≥ 2 credits, Strategy Group available. Then exactly one Case at a time.
+- Handled hosted failures: "Service is busy" (SB001) twice after generation, so the Judge could not run; `kuma requests resume` showed the requests as failed. Those two Cases are kept in `kuma-evidence/judge-failed/` and not counted.
+
+**Review and verification**
+
+- Every Case ended with `Run state: report_ready`; each `run_<id>-case.json` is paired with `run_<id>.json`, and the step submissions were copied to `kuma-evidence/NN-<run_id>/` after a secret scan.
+- _Your notes._
+
+---
+
+## 5. Case analysis, improvements and retest
+
+**What Claude Code did**
+
+- Extracted the raw facts of each run with `kuma/case_facts.py` (inputs, answers, model and tool spans, Judge verdicts) and drafted the ten analyses in `kuma-case-analyses.md`. Where the evidence contradicted the Judge, it says so (for example, Case 01 step 3: a reminder for tomorrow correctly does not appear in today's briefing; Case 08 step 4: "You haven't added an alarm yet" was true).
+- Grouped the failures into P0–P4 (`improvements-and-retest.md`), wrote failing tests first, then changed `EvalSession` (P0, P3) and the chat system prompt (P1, P2, P4).
+- Verified with same-input local replays before and after (`kuma-evidence/retest/before-NN.md`, `after-NN.md`), the full suite (592 tests, 0 failures) and one official retest (`run_85860a28…`, pass), whose different generated inputs are discussed separately.
+
+**Review and verification**
+
+- _Your notes: which analyses you checked against the evidence, where your judgment differs from the draft._

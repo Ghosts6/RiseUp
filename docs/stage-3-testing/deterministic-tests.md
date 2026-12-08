@@ -14,14 +14,37 @@ Reports: `<module>/build/reports/tests/test/index.html` (results) and `<module>/
 
 | Module | Tests | Failures | Line coverage | Branch coverage |
 |---|---|---|---|---|
-| backend | 367 | 0 | 90.7% | 71.8% |
+| backend | 389 | 0 | 90.7% | 71.7% |
 | cli | 128 | 0 | 98.6% | 84.3% |
 | gui | 75 | 0 | 76.0% | 53.5% |
-| **total** | **570** | **0** | | |
+| **total** | **592** | **0** | | |
 
 Before Stage 3 the project had 40 backend tests, 5 CLI tests and no GUI tests (65.2% / 4.8% / 0% line coverage).
 
 Kinds of test: unit tests (single class), integration tests (REST → service → H2 database → observers, real WebSocket, CLI → HTTP fake backend, GUI → HTTP fake backend), and property-based tests (jqwik, 1,000–2,000 generated inputs each). Every class covers normal behaviour, boundaries, invalid input and error handling where they apply.
+
+## Traceability: feature → classes → tests
+
+Each Stage 1/2 feature can be traced from its requirement (`docs/stage-1-design/feature-specification.md`) to its implementation (`docs/stage-2-implementation/stage-2-docs.md` §2.2) and to the tests below. AI behaviour of F04, F07, F09, F13 and F15 is also exercised by the KUMA behavioural tests ([behavioral-test-cases.md](./behavioral-test-cases.md)).
+
+| Feature | Main classes | Tests |
+|---|---|---|
+| F01 Alarm management | `AlarmControllerService`, `AlarmSchedulerService`, `TimeUtil` | `AlarmApiTest`, `AlarmFlowIT`, `ApiFlowsTest`, `TimeUtilTest`, `TimeUtilProperties`, `RiseUpCliEndToEndTest`, `PagesGuiTest` (AlarmForm), `UiKitTest` |
+| F02 Verification challenge | `VerificationTask` strategies, `VerificationTaskFactory`, `LlmObjectDetector` | `VerificationStrategiesTest`, `VerificationProperties`, `VerificationUnitTest`, `LlmObjectDetectorTest`, `ApiFlowsTest`, `PhotoFilesAndApiTest`, `PageHelpersTest` |
+| F03 Post-wake check-in | `CheckInService` | `ApiFlowsTest`, `SchedulingTest`, `PagesGuiTest` (ringing/check-in events) |
+| F04 AI escalation decision | `EscalationEngine`, `PromptBuilder`, `ResponseParser`, `LLMClient` | `EscalationFallbackTest` (+ 3 scenario classes), `EscalationPolicyTest`, `AiLayerTest`, `ResponseParserProperties`, `HttpProvidersTest` |
+| F05 Multi-channel escalation | `ToolManager`, Twilio/Alexa/Firebase adapters | `ToolLayerTest`, `EscalationApiTest`, `EscalationFallbackTest` |
+| F06 Contacts and preferences | `PreferencesService` | `ApiFlowsTest`, `PrefsAndInsightsTest`, `PhoneNumberProperties`, `PagesGuiTest` (Settings) |
+| F07 Natural-language reminders | `NlParser`, `MockNlp`, `ReminderFactory` | `AiLayerTest`, `MockNlpProperties`, `AiWithFallbackTest`, `InteractiveCommandsTest`, `RiseUpCliEndToEndTest` |
+| F08 Reminder management | `ReminderControllerService`, `ReminderFactory`, `DueParser` (CLI) | `ReminderApiTest`, `ReminderIT`, `ApiFlowsTest`, `DueParserTest`, `DueParserProperties`, `PagesGuiTest` (Tasks) |
+| F09 AI prioritisation | `ReminderPrioritizer`, `ResponseParser` | `AiWithFallbackTest`, `AiLayerTest`, `ResponseParserProperties` |
+| F10 Reminder escalation levels | `ReminderSchedulerService` | `ReminderEscalationLevelsTest` |
+| F11 Behavioural learning | `LearningService`, `LearningNightlyJob` | `LearningServiceTest`, `SchedulingTest` |
+| F12 Analytics | `AnalyticsService` | `PrefsAndInsightsTest`, `ApiFlowsTest`, `FormatterTest`, `PagesGuiTest` (Insights) |
+| F13 AI recommendations | `RecommendationService` | `AiLayerTest`, `ApiFlowsTest`, `PagesGuiTest` (Recommendations) |
+| F14 History and explanation | `HistoryService` | `ApiFlowsTest`, `EscalationApiTest`, `PageHelpersTest`, `PagesGuiTest` (History) |
+| F15 Agent chat with tool actions | `AgentChatService`, `AgentToolService`, `EvalSession` | `AgentChatServiceTest`, `AgentBriefingAndToolsTest`, `EvalSessionTest`, `EvalMainProtocolTest`, `PagesGuiTest` (Agent); KUMA BT-K01…K10 |
+| F16 Daily briefing | `BriefingService` | `AgentBriefingAndToolsTest`, `PagesGuiTest` (dashboard), `EvalSessionTest`; KUMA BT-K01, BT-L01 |
 
 ## Test classes and what they cover
 
@@ -48,7 +71,7 @@ Kinds of test: unit tests (single class), integration tests (REST → service �
 | `scheduling/SchedulingTest` | 4 | job scheduler and nightly learning job | unit |
 | `agent/AgentChatServiceTest`, `AgentBriefingAndToolsTest` | 14 | F15/F16 intent routing, tool-proposal extraction, tool execution, briefing contents | unit |
 | `LiveEventsWebSocketTest` | 2 | live dashboard events over a real WebSocket | integration |
-| `eval/EvalSessionTest` | 9 | KUMA eval session: proposal shown but not saved, "yes" runs exactly the proposal, "no" saves nothing, validation and model failures reported honestly, history kept | unit |
+| `eval/EvalSessionTest` | 30 | KUMA eval session: proposal shown but not saved; natural confirmations run exactly the proposal; a "yes" with a change, or with quoted material, is handled correctly; declines save nothing; validation errors, model failures and timeouts reported honestly; history kept | unit |
 | `eval/EvalMainProtocolTest` | 3 | `--eval-session` JSON-line protocol over the real backend: one line per input, matching ids, state across inputs, EOF | integration |
 
 ### CLI (`cli/src/test/java/com/riseup/cli/`)

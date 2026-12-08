@@ -122,7 +122,11 @@ public class EscalationController {
         if (utterance == null || utterance.isBlank()) {
             String speech = "I didn't catch a reminder. Try: remind me to call mom tomorrow at 9 a.m.";
             if (requestType != null) return alexaSpeech(speech, false);
-            return Map.of("status", "needs_clarification", "message", speech, "draft", null);
+            Map<String, Object> out = new LinkedHashMap<>();   // Map.of rejects the null draft (was a 500)
+            out.put("status", "needs_clarification");
+            out.put("message", speech);
+            out.put("draft", null);
+            return out;
         }
         UserEntity user = users.findFirstByOrderByIdAsc().orElseThrow(() -> new NotFoundException("No user configured for Alexa reminders"));
         var result = agent.run("parse_reminder", Map.of("user_id", user.getId(), "text", utterance));

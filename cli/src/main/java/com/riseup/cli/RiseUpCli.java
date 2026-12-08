@@ -66,7 +66,7 @@ public class RiseUpCli implements Callable<Integer> {
     }
 
     static Io io() {
-        boolean interactive = System.console() != null && !json;
+        boolean interactive = Io.stdinIsTerminal() && !json;
         return new Io(yes, interactive, formatter());
     }
 

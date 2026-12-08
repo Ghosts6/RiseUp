@@ -28,7 +28,7 @@ import java.util.function.Consumer;
 
 public class AlarmRingingPage extends VBox {
     private static final String NO_PHOTO_HINT = "No photo yet · JPEG or PNG only (max 5 MB)";
-    private static final int MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+    static final int MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
     private final AlarmSoundPlayer soundPlayer = new AlarmSoundPlayer();
     private PauseTransition unlockTimer;
@@ -330,7 +330,7 @@ public class AlarmRingingPage extends VBox {
     }
 
     /** Null when the bytes are a JPEG/PNG of acceptable size; otherwise a user-facing reason. */
-    private static String photoProblem(byte[] b) {
+    static String photoProblem(byte[] b) {
         boolean jpeg = b.length > 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF;
         boolean png = b.length > 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G';
         if (!jpeg && !png) {

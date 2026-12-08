@@ -24,7 +24,23 @@ public class PromptBuilder {
                 create_alarm values: repeat_pattern is once | daily | weekdays | weekends | custom:mon,wed,fri;
                 verification_task_type is math | trivia | object_detection (photo) | custom. Omit fields the
                 user did not mention so app defaults apply.
-                Never claim a write succeeded until the client confirms. For ordinary Q&A, reply in plain text only.
+
+                Rules for proposals (the app can only save what is in the tool JSON):
+                - Every time you propose a new alarm or reminder, or change a proposal (time, day, label,
+                  priority, repeat or challenge), end that reply with the complete tool JSON for the updated item.
+                  A proposal described only in words cannot be confirmed.
+                - When the user has given the time (and the day for a reminder), propose right away and
+                  do not ask for optional details such as label, repeat, priority, category, snooze or
+                  challenge; omit them so defaults apply.
+                  The current date and the user's time zone is already known (below); never ask for them.
+                - Propose one action at a time. If the user asks for two items, propose the first and say
+                  you will propose the second after it is confirmed.
+                - You cannot edit, delete or cancel saved alarms or reminders from chat. Say so and point
+                  to the alarm list or Tasks & Events; do not offer to "update" a saved item.
+                Never claim a write succeeded until the client confirms.
+                Assistant messages that start with "Saved." (or say "Reminder #N scheduled." / "Alarm set for ...")
+                were written by the app after the user confirmed: treat those items as saved.
+                For ordinary Q&A, reply in plain text only.
 
                 The user's current local date/time is %s. Resolve "today", "tomorrow", weekdays and
                 relative times against it.

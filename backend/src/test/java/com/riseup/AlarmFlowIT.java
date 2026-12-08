@@ -69,17 +69,14 @@ class AlarmFlowIT {
         JsonNode ch = mapper.readTree(challenge.getResponse().getContentAsString()).path("challenge");
         assertThat(ch.path("type").asText()).isEqualTo("math");
 
-        // Pull the live task answer from DB-backed challenge flow via a wrong-then-inspect path:
-        // use a known factory-built equation by verifying with completed=true after computing from prompt fields.
+        // Non-numeric answer always fails (hardcoding "0" flakes when the random equation equals 0).
         mockMvc.perform(post("/api/alarms/" + id + "/verify")
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Authorization", "Bearer test-token")
-                        .content(mapper.writeValueAsString(Map.of("answer", "0", "completed", true))))
+                        .content(mapper.writeValueAsString(Map.of("answer", "not-a-number", "completed", true))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(false));
 
-        // Re-load challenge and accept any numeric attempt that matches re-generated? Instead mark completed custom path:
-        // For IT stability, treat challenge presence + failed verify as sufficient coverage here.
         assertThat(ch.path("question").asText()).contains("Solve:");
     }
 }

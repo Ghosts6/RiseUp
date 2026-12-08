@@ -1,0 +1,199 @@
+{
+  "input_id": "step-1",
+  "status": "completed",
+  "output": "Create reminder \"Call the bank\" at 2026-12-02T09:00:00?\nProposed action: create_reminder {\"title\":\"Call the bank\",\"due\":\"2026-12-02T09:00:00\",\"priority\":\"medium\",\"category\":\"personal\",\"repeat_pattern\":\"none\",\"notification_type\":\"push\"}. Reply yes to confirm or no to cancel.",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "partial",
+      "reasons": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ]
+    },
+    "file_diff": {
+      "status": "partial",
+      "reasons": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ]
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "partial",
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    }
+  },
+  "file_evidence": {
+    "complete": false,
+    "scope": "container",
+    "changes": [],
+    "errors": [
+      "hash_size_limit:/workspace/my-agent.jar"
+    ],
+    "schema_version": "defuzex.file_evidence.v1",
+    "extensions": {
+      "diff_available_count": 0,
+      "diff_included_count": 0
+    }
+  },
+  "local_diffs": {},
+  "logs": [],
+  "missing": [
+    "hash_size_limit:/workspace/my-agent.jar",
+    "trace_evidence:trace_attribute_not_allowlisted"
+  ],
+  "dropped_count": 3,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_ef7c863cfe2048e5bdc738820cb830b3",
+      "case_id": "case_3f65ee253a4b43eca98869059ddbc347",
+      "input_id": "step-1",
+      "spans": [
+        {
+          "trace_id": "33a97ee51ed380762714aa14d74eeea4",
+          "span_id": "852f9e3efd7e8e22",
+          "parent_span_id": null,
+          "name": "invoke_agent riseup",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796176116140112880,
+          "end_time_unix_nano": 1796176117318263339,
+          "duration_nano": 1178150459,
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "riseup.eval-session",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "33a97ee51ed380762714aa14d74eeea4",
+          "span_id": "6bd101f0ec969104",
+          "parent_span_id": "852f9e3efd7e8e22",
+          "name": "chat gpt-6-luna",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796176116145466463,
+          "end_time_unix_nano": 1796176117287157880,
+          "duration_nano": 1141691417,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are RiseUp's decision agent. Reply with JSON only matching the task schema."
+                },
+                {
+                  "role": "user",
+                  "content": "TASK_TYPE: parse_reminder\nCONTEXT_JSON: {\"text\":\"Remind me to call the bank tomorrow at 9am.\",\"now_local\":\"2026-12-01T20:48:36.143727838\",\"timezone\":\"America/Toronto\"}\nTASK: Extract a reminder draft from text.\nOUTPUT FORMAT (JSON only):\n{\"status\":\"ok|needs_clarification|past_time\",\"question\":string|null,\n \"draft\":{\"title\":string,\"due\":\"YYYY-MM-DDTHH:MM:SS\",\"priority\":\"low|medium|high|critical\",\n          \"category\":\"work|personal|health|other\",\"repeat_pattern\":\"none|daily|weekly|weekdays\",\n          \"notification_type\":\"push\"}|null}\ndue must be local wall time in the user's timezone from CONTEXT_JSON.\n"
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "content": "{\"status\":\"ok\",\"question\":null,\"draft\":{\"title\":\"Call the bank\",\"due\":\"2026-12-02T09:00:00\",\"priority\":\"medium\",\"category\":\"personal\",\"repeat_pattern\":\"none\",\"notification_type\":\"push\"}}"
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "openai",
+            "gen_ai.request.model": "gpt-6-luna"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "riseup.eval-session",
+            "version": ""
+          },
+          "links": []
+        }
+      ],
+      "dropped_count": 2,
+      "truncated": false,
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 2,
+      "retained_spans": 2,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 2,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_ef7c863cfe2048e5bdc738820cb830b3",
+      "input_id": "step-1",
+      "step_id": "step-1",
+      "submission_id": "submission-9c0e9ca53df07cccc11d50f68ecf39e9",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "85d3708de17dcc7aa072a6199a670a980836ea9e6f71f3042b5fa4c149f4c263",
+          "size_bytes": 2621,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "2568d999c8051ab729e67e2ce2a41edd892d0079de01810df5ea2d48d4952a4d"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "partial",
+      "observed_count": 0,
+      "retained_count": 0,
+      "omitted_count": 0,
+      "reasons": [
+        "capture_incomplete"
+      ]
+    }
+  }
+}

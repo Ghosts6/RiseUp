@@ -396,7 +396,7 @@ public class TasksPage extends VBox {
         shell.toastOk("Editing in the form above.");
     }
 
-    private static String extractSound(String notes) {
+    static String extractSound(String notes) {
         if (notes == null || !notes.trim().startsWith("{")) {
             return "";
         }

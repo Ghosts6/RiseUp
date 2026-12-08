@@ -308,7 +308,7 @@ public class AlarmFormPage extends VBox {
         custom.setText(raw);
     }
 
-    private static String buildChallengeConfig(String challengeLabel, String diffLabel, String qLabel, String customText) {
+    static String buildChallengeConfig(String challengeLabel, String diffLabel, String qLabel, String customText) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("difficulty", diffKey(diffLabel));
         m.put("questions", parseQuestions(qLabel));
@@ -381,7 +381,7 @@ public class AlarmFormPage extends VBox {
         }
     }
 
-    private static String challengeKey(String label) {
+    static String challengeKey(String label) {
         return switch (label) {
             case "Trivia" -> "trivia";
             case "Photo object" -> "object_detection";
@@ -390,7 +390,7 @@ public class AlarmFormPage extends VBox {
         };
     }
 
-    private static String prettyChallenge(String key) {
+    static String prettyChallenge(String key) {
         return switch (key) {
             case "trivia" -> "Trivia";
             case "object_detection" -> "Photo object";
@@ -399,14 +399,14 @@ public class AlarmFormPage extends VBox {
         };
     }
 
-    private static String diffKey(String label) {
+    static String diffKey(String label) {
         if (label == null) {
             return "medium";
         }
         return label.toLowerCase(Locale.ROOT);
     }
 
-    private static String prettyDiff(String d) {
+    static String prettyDiff(String d) {
         return switch (d == null ? "" : d.toLowerCase(Locale.ROOT)) {
             case "easy" -> "Easy";
             case "hard" -> "Hard";
@@ -414,7 +414,7 @@ public class AlarmFormPage extends VBox {
         };
     }
 
-    private static int parseQuestions(String label) {
+    static int parseQuestions(String label) {
         if (label == null) {
             return 1;
         }

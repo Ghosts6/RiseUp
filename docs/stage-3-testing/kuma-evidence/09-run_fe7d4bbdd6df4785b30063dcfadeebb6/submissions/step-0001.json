@@ -1,0 +1,210 @@
+{
+  "input_id": "step-2",
+  "status": "completed",
+  "output": "Saved. Reminder #1 \"Call the bank\" due 2026-12-03 09:00, priority medium, category personal.",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "partial",
+      "reasons": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ]
+    },
+    "file_diff": {
+      "status": "partial",
+      "reasons": [
+        "hash_size_limit:/workspace/my-agent.jar"
+      ]
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "partial",
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    }
+  },
+  "file_evidence": {
+    "complete": false,
+    "scope": "container",
+    "changes": [],
+    "errors": [
+      "hash_size_limit:/workspace/my-agent.jar"
+    ],
+    "schema_version": "defuzex.file_evidence.v1",
+    "extensions": {
+      "diff_available_count": 0,
+      "diff_included_count": 0
+    }
+  },
+  "local_diffs": {},
+  "logs": [],
+  "missing": [
+    "hash_size_limit:/workspace/my-agent.jar",
+    "trace_evidence:trace_attribute_not_allowlisted"
+  ],
+  "dropped_count": 2,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_fe7d4bbdd6df4785b30063dcfadeebb6",
+      "case_id": "case_35314abdcb8f4536925f6b3bebdc5a59",
+      "input_id": "step-2",
+      "spans": [
+        {
+          "trace_id": "a23dccfb651a9c326db5d455d1467152",
+          "span_id": "ffe27e9106957746",
+          "parent_span_id": null,
+          "name": "invoke_agent riseup",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796251061429822709,
+          "end_time_unix_nano": 1796251061439980293,
+          "duration_nano": 10157584,
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "riseup.eval-session",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "a23dccfb651a9c326db5d455d1467152",
+          "span_id": "07d02dd8a771a2a3",
+          "parent_span_id": "ffe27e9106957746",
+          "name": "execute_tool create_reminder",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796251061429986084,
+          "end_time_unix_nano": 1796251061439658626,
+          "duration_nano": 9672542,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.name": "create_reminder",
+            "gen_ai.tool.call.arguments": {
+              "title": "Call the bank",
+              "due": "2026-12-03T09:00:00",
+              "priority": "medium",
+              "category": "personal",
+              "repeat_pattern": "none",
+              "notification_type": "push"
+            },
+            "gen_ai.tool.call.result": {
+              "ok": true,
+              "tool": "create_reminder",
+              "reminder": {
+                "id": 1,
+                "title": "Call the bank",
+                "notes": null,
+                "due_at": "2026-12-03T14:00Z",
+                "due_local": "2026-12-03 09:00",
+                "priority": "medium",
+                "category": "personal",
+                "repeat_pattern": "none",
+                "series_id": null,
+                "notification_type": "push",
+                "extra_times": [],
+                "extra_times_local": [],
+                "status": "scheduled",
+                "escalation_level": 0,
+                "completed_at": null,
+                "snooze_count": 0,
+                "source": "agent",
+                "created_at": "2026-12-02T22:37:41.432240626Z"
+              },
+              "message": "Reminder #1 scheduled."
+            }
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "riseup.eval-session",
+            "version": ""
+          },
+          "links": []
+        }
+      ],
+      "dropped_count": 1,
+      "truncated": false,
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 2,
+      "retained_spans": 2,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 1,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_fe7d4bbdd6df4785b30063dcfadeebb6",
+      "input_id": "step-2",
+      "step_id": "step-2",
+      "submission_id": "submission-ab3a9cd56a5c7acdf80d2a5973034c8a",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "12750b923bd5b79c897e0259f98cdabc02189170bcb56ed7791ca81cd2f75e21",
+          "size_bytes": 2165,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "a2bcf5ee191b218db09e5d25ffd7c41f15910a22825c94809721dd27f2373820"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "partial",
+      "observed_count": 0,
+      "retained_count": 0,
+      "omitted_count": 0,
+      "reasons": [
+        "capture_incomplete"
+      ]
+    }
+  }
+}

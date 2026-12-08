@@ -198,7 +198,8 @@ public final class ConcreteCommands {
             catch (ApiException exc) {
                 JsonNode data = exc.getData();
                 String suggestion = data != null && data.hasNonNull("suggestion") ? data.path("suggestion").asText() : null;
-                if (suggestion == null || !io.confirm(exc.getMessage() + " (" + suggestion.replace('T',' ') + ")", true)) throw exc;
+                String question = data != null && data.hasNonNull("detail") ? data.path("detail").asText() : exc.getMessage();
+                if (suggestion == null || !io.confirm(question + " (" + suggestion.replace('T',' ') + ")", true)) throw exc;
                 body.put("due", suggestion); reminder = api.post("/api/reminders", body);
             }
             return print(api, io, Result.ok(reminder, "Reminder #" + reminder.path("id").asInt()

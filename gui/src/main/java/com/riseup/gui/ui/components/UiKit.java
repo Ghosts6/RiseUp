@@ -243,9 +243,10 @@ public final class UiKit {
         throw new DateTimeParseException("Invalid datetime", raw, 0);
     }
 
+    /** Same rule as the backend (strict HH:MM): the default "smart" parser would accept 24:00. */
     public static boolean isValidTime(String hhmm) {
         try {
-            LocalTime.parse(hhmm.trim(), TIME_FMT);
+            LocalTime.parse(hhmm.trim(), TIME_FMT.withResolverStyle(java.time.format.ResolverStyle.STRICT));
             return true;
         } catch (Exception e) {
             return false;

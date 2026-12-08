@@ -109,9 +109,9 @@ public class ReminderControllerService {
         }
         if (data.get("title") != null) reminder.setTitle(String.valueOf(data.get("title")));
         if (data.get("notes") != null) reminder.setNotes(String.valueOf(data.get("notes")));
-        if (data.get("priority") != null) reminder.setPriority(String.valueOf(data.get("priority")));
+        if (data.get("priority") != null) reminder.setPriority(ReminderFactory.priority(data.get("priority")));
         if (data.get("category") != null) reminder.setCategory(String.valueOf(data.get("category")));
-        if (data.get("repeat_pattern") != null) reminder.setRepeatPattern(String.valueOf(data.get("repeat_pattern")));
+        if (data.get("repeat_pattern") != null) reminder.setRepeatPattern(ReminderFactory.repeat(data.get("repeat_pattern")));
         if (data.get("notification_type") != null)
             reminder.setNotificationType(String.valueOf(data.get("notification_type")));
         UserEntity user = users.findById(userId).orElseThrow();

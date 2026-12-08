@@ -256,7 +256,7 @@ public class InsightsPage extends VBox {
         return row;
     }
 
-    private static String humanizeKey(String key) {
+    static String humanizeKey(String key) {
         String k = key.replace('_', ' ').trim();
         if (k.isEmpty()) {
             return key;
@@ -264,7 +264,7 @@ public class InsightsPage extends VBox {
         return Character.toUpperCase(k.charAt(0)) + k.substring(1);
     }
 
-    private static String friendlyValue(JsonNode node) {
+    static String friendlyValue(JsonNode node) {
         if (node == null || node.isNull()) {
             return "None";
         }

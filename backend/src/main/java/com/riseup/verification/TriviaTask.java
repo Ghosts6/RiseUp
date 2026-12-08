@@ -16,7 +16,7 @@ public class TriviaTask implements VerificationTask {
                     new TriviaItem("What gas do plants absorb from the air?", List.of("Oxygen", "Nitrogen", "Carbon dioxide", "Helium"), 2),
                     new TriviaItem("What is the capital of Canada?", List.of("Toronto", "Ottawa", "Vancouver", "Montreal"), 1),
                     new TriviaItem("How many minutes are in a day?", List.of("1440", "1240", "1640", "960"), 0),
-                    new TriviaItem("Which language runs RiseUp's backend?", List.of("Java", "Go", "Python", "Ruby"), 2),
+                    new TriviaItem("Which language runs RiseUp's backend?", List.of("Java", "Go", "Python", "Ruby"), 0),
                     new TriviaItem("What is H2O commonly called?", List.of("Salt", "Water", "Hydrogen", "Ozone"), 1),
                     new TriviaItem("Which is the smallest prime number?", List.of("0", "1", "2", "3"), 2),
                     new TriviaItem("How many sides does a hexagon have?", List.of("5", "6", "7", "8"), 1),

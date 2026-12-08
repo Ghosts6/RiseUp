@@ -65,7 +65,7 @@ public class PreferencesService {
         out.put(
                 "contacts",
                 contactList.stream().map(c -> ApiMapper.contact(c, consentLink(c))).toList());
-        out.put("warnings", List.of());
+        out.put("warnings", warnings(preferences));
         Map<String, Object> healthPayload = health.payload();
         out.put("integrations", healthPayload.get("integrations"));
         out.put("llm", healthPayload.get("llm"));
@@ -75,6 +75,7 @@ public class PreferencesService {
     @Transactional
     @SuppressWarnings("unchecked")
     public Map<String, Object> update(int userId, Map<String, Object> body) {
+        validate(body);
         UserEntity user = users.findById(userId).orElseThrow();
         UserPreferencesEntity preferences = prefs(userId);
         if (body.get("enabled_channels") instanceof List<?> l) preferences.setEnabledChannels(l.stream().map(String::valueOf).toList());
@@ -165,5 +166,60 @@ public class PreferencesService {
 
     public String consentLink(EmergencyContactEntity c) {
         return settings.getPublicBaseUrl() + "/api/contacts/consent/" + c.getConsentToken();
+    }
+
+    static final java.util.Set<String> NOTIFICATION_METHODS = java.util.Set.of("push", "sms", "call", "email");
+    /** Settings toggles every escalation channel plus email (a reminder-only channel). */
+    static final java.util.Set<String> ENABLED_CHANNELS =
+            java.util.Set.of("call", "sms", "alexa", "push", "emergency_contact", "email");
+    static final java.util.Set<String> TASK_TYPES = java.util.Set.of("math", "trivia", "object_detection", "custom");
+
+    /** F06 UserPreferences.validate(): reject values that would otherwise be stored and silently ignored. */
+    static void validate(Map<String, Object> body) {
+        channels(body, "enabled_channels", ENABLED_CHANNELS);
+        channels(body, "escalation_order", com.riseup.agent.EscalationEngine.ESCALATION_CHANNELS);
+        channels(body, "notification_methods", NOTIFICATION_METHODS);
+        for (String key : List.of("quiet_hours_start", "quiet_hours_end")) {
+            Object v = body.get(key);
+            if (v != null && !com.riseup.time.TimeUtil.isValidHhmm(String.valueOf(v))) {
+                throw new ValidationFailedException("Quiet hours must be HH:MM, e.g. 22:00", key);
+            }
+        }
+        Object delay = body.get("checkin_delay_minutes");
+        if (delay != null && (!(delay instanceof Number n) || n.intValue() < 1 || n.intValue() > 120)) {
+            throw new ValidationFailedException("Check-in delay must be between 1 and 120 minutes", "checkin_delay_minutes");
+        }
+        Object task = body.get("default_task_type");
+        if (task != null && !TASK_TYPES.contains(String.valueOf(task))) {
+            throw new ValidationFailedException("Default challenge must be math, trivia, object_detection, or custom",
+                    "default_task_type");
+        }
+        Object tz = body.get("timezone");
+        if (tz != null) {
+            try {
+                java.time.ZoneId.of(String.valueOf(tz));
+            } catch (java.time.DateTimeException e) {
+                throw new ValidationFailedException("Unknown timezone '" + tz + "', e.g. America/Toronto", "timezone");
+            }
+        }
+    }
+
+    private static void channels(Map<String, Object> body, String key, java.util.Set<String> allowed) {
+        if (body.get(key) instanceof List<?> list) {
+            for (Object c : list) {
+                if (!allowed.contains(String.valueOf(c))) {
+                    throw new ValidationFailedException("Unknown channel '" + c + "' in " + key, key);
+                }
+            }
+        }
+    }
+
+    /** F06: disabling every channel is allowed but the user is warned that alarms will not escalate. */
+    static List<String> warnings(UserPreferencesEntity p) {
+        List<String> out = new java.util.ArrayList<>();
+        if (p.getEnabledChannels() == null || p.getEnabledChannels().isEmpty()) {
+            out.add("All escalation channels are disabled, so missed alarms will not escalate.");
+        }
+        return out;
     }
 }

@@ -1,0 +1,206 @@
+{
+  "input_id": "step-4",
+  "status": "completed",
+  "output": "You added a weekday alarm called **Gym** for **6:45 AM** with a **trivia challenge**. Snooze is off.",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "file_diff": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "partial",
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    }
+  },
+  "file_evidence": null,
+  "local_diffs": {},
+  "logs": [],
+  "missing": [
+    "trace_evidence:trace_attribute_not_allowlisted"
+  ],
+  "dropped_count": 2,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_22c075dd56474c04bf5bd325a4a5bf4e",
+      "case_id": "java-course-preflight",
+      "input_id": "step-4",
+      "spans": [
+        {
+          "trace_id": "54f04a0d5e33e849739d545e101174f4",
+          "span_id": "e08a2d478505cbcb",
+          "parent_span_id": null,
+          "name": "invoke_agent riseup",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796251954965256512,
+          "end_time_unix_nano": 1796251956015068387,
+          "duration_nano": 1049811875,
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "riseup.eval-session",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "54f04a0d5e33e849739d545e101174f4",
+          "span_id": "71cb70f1ad6dcacf",
+          "parent_span_id": "e08a2d478505cbcb",
+          "name": "chat gpt-6-luna",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796251954966198637,
+          "end_time_unix_nano": 1796251956010813763,
+          "duration_nano": 1044615126,
+          "model_content": {
+            "schema_version": "kuma.model_content.v1",
+            "input": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "system",
+                  "content": "You are RiseUp Agent — the in-app AI assistant for the RiseUp wake-up and\nreminder product. Help users understand the app, choose settings, and get\npractical feedback on morning routines, alarms, challenges, and tasks.\n\nTone: warm, clear, concise. Prefer short paragraphs or bullets.\nStay within RiseUp's product scope.\n\nYou may propose constrained tools by ending with a JSON object on its own line:\n{\"tool\":\"create_reminder\",\"args\":{\"title\":\"...\",\"due\":\"YYYY-MM-DDTHH:MM\",\"priority\":\"medium\",\"category\":\"other\"}}\n{\"tool\":\"create_alarm\",\"args\":{\"time\":\"07:00\",\"label\":\"...\",\"repeat_pattern\":\"once\",\"verification_task_type\":\"math\",\"snooze_enabled\":false}}\n{\"tool\":\"list_today\",\"args\":{}}\ncreate_alarm values: repeat_pattern is once | daily | weekdays | weekends | custom:mon,wed,fri;\nverification_task_type is math | trivia | object_detection (photo) | custom. Omit fields the\nuser did not mention so app defaults apply.\n\nRules for proposals (the app can only save what is in the tool JSON):\n- Every time you propose a new alarm or reminder, or change a proposal (time, day, label,\n  priority, repeat or challenge), end that reply with the complete tool JSON for the updated item.\n  A proposal described only in words cannot be confirmed.\n- When the user has given the time (and the day for a reminder), propose right away and\n  do not ask for optional details such as label, repeat, priority, category, snooze or\n  challenge; omit them so defaults apply.\n  The current date and the user's time zone is already known (below); never ask for them.\n- Propose one action at a time. If the user asks for two items, propose the first and say\n  you will propose the second after it is confirmed.\n- You cannot edit, delete or cancel saved alarms or reminders from chat. Say so and point\n  to the alarm list or Tasks & Events; do not offer to \"update\" a saved item.\nNever claim a write succeeded until the client confirms.\nAssistant messages that start with \"Saved.\" (or say \"Reminder #N scheduled.\" / \"Alarm set for ...\")\nwere written by the app after the user confirmed: treat those items as saved.\nFor ordinary Q&A, reply in plain text only.\n\nThe user's current local date/time is Wednesday 2026-12-02 17:52 (America/Toronto). Resolve \"today\", \"tomorrow\", weekdays and\nrelative times against it.\n\nUse this knowledge base when answering product questions:\n---\n# RiseUp product knowledge\n\nRiseUp is an intelligent alarm and task-reminder app focused on an AI agent that\nhelps people actually wake up and follow through on plans.\n\n## Core features\n- Alarms with Apple-style time wheels (scroll, tap arrows, or click the selected\n  hour/minute to type). Sounds include Modern, Library, Imported, and Standard tones.\n- Wake challenges: Math, Trivia, Photo object, or Custom text. Difficulty and\n  question count are configurable. Solving the challenge is required to dismiss.\n- Optional snooze (5–30 min) and repeat patterns (once, daily, weekdays, weekends,\n  custom days).\n- After a successful challenge, an optional check-in window confirms the user is\n  actually up; missing it can re-ring / escalate.\n- Escalation agent: if the user ignores a ringing alarm or check-in, the LLM picks\n  a channel (call, SMS, Alexa, push, emergency contact) using history + preferences,\n  then tools execute the choice with deterministic fallbacks.\n- Tasks & Events planner: title, day/time pickers (inline calendar + clock sheet),\n  priority, reminder sound. Natural-language “Fill from text” parses sentences like\n  “Remind me to call Mom tomorrow at 10am” via the parse agent.\n- Insights / History / Recommendations: stats and AI-suggested preference tweaks.\n- Settings: quiet hours, channels, contacts, default challenge, integration status.\n\n## AI agent roles\n- Escalation decisions (which channel next)\n- Natural-language reminder parsing\n- Reminder prioritization when several are due\n- Personalized recommendations from learned behavior\n- Conversational assistant (this chat) for product Q&A, morning briefing, and\n  proposing reminders/alarms (user must confirm writes)\n- Morning briefing: today's alarms, open tasks, pending check-ins\n\n## How users should use the GUI\n- New Alarm: set time, label, repeat, sound, snooze, challenge → Save.\n- Tasks & Events: choose Task or Event, set day/time from the popups, pick a sound.\n- Dashboard: see alarms/notifications and This morning briefing; ringing alarms open the challenge UI.\n- Agent chat: ask how RiseUp works, “What’s on today?”, or “Remind me to…”.\n\n## Guardrails for answers\n- Be accurate about RiseUp features above; if unsure, say so briefly.\n- Do not invent API keys, phone numbers, or claim writes succeeded without confirmation.\n- Keep answers concise and actionable. Prefer short paragraphs or bullets.\n- Encourage healthy use (consent for escalation contacts, quiet hours).\n\n---"
+                },
+                {
+                  "role": "user",
+                  "content": "What wake-up challenges does RiseUp support?"
+                },
+                {
+                  "role": "assistant",
+                  "content": "RiseUp supports four wake-up challenges:\n\n- **Math**\n- **Trivia**\n- **Photo object** — take a photo of a chosen object\n- **Custom text**"
+                },
+                {
+                  "role": "user",
+                  "content": "Set an alarm called Gym at 6:45 on weekdays with a trivia challenge."
+                },
+                {
+                  "role": "assistant",
+                  "content": "I can propose that alarm for you. Please confirm it to save.\nProposed action: create_alarm {\"time\":\"06:45\",\"label\":\"Gym\",\"repeat_pattern\":\"weekdays\",\"verification_task_type\":\"trivia\"}. Reply yes to confirm or no to cancel."
+                },
+                {
+                  "role": "user",
+                  "content": "yes"
+                },
+                {
+                  "role": "assistant",
+                  "content": "Saved. Alarm #1 at 06:45, label \"Gym\", repeat weekdays, challenge trivia, snooze off, next ring 2026-12-03 06:45."
+                },
+                {
+                  "role": "user",
+                  "content": "What did I just add?"
+                }
+              ]
+            },
+            "output": {
+              "status": "present",
+              "value": [
+                {
+                  "role": "assistant",
+                  "content": "You added a weekday alarm called **Gym** for **6:45 AM** with a **trivia challenge**. Snooze is off."
+                }
+              ]
+            }
+          },
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "openai",
+            "gen_ai.request.model": "gpt-6-luna"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "riseup.eval-session",
+            "version": ""
+          },
+          "links": []
+        }
+      ],
+      "dropped_count": 2,
+      "truncated": false,
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 2,
+      "retained_spans": 2,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 2,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_22c075dd56474c04bf5bd325a4a5bf4e",
+      "input_id": "step-4",
+      "step_id": "step-4",
+      "submission_id": "submission-c3f4211c0404676d751b018fc9ca0adf",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "745c8b188981d1f91b8e8741d6359abc51ce3074fc83c615859a990a40a65dcc",
+          "size_bytes": 7607,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "ac033ba373310cc19d17e911effb04f730cd4e4a1d293a1914e27e01de6b4811"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "not_captured",
+      "observed_count": null,
+      "retained_count": 0,
+      "omitted_count": null,
+      "reasons": [
+        "not_enabled"
+      ]
+    }
+  }
+}

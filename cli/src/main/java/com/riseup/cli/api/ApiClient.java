@@ -34,6 +34,16 @@ public class ApiClient {
     public JsonNode patch(String path, Object body) { return exchange("PATCH", path, body); }
     public void delete(String path) { exchange("DELETE", path, null); }
 
+    /** Error bodies carry extra fields (e.g. a suggested due time); keep them when the body is JSON. */
+    private JsonNode parseOrNull(String text) {
+        try {
+            JsonNode n = text.isBlank() ? null : mapper.readTree(text);
+            return n != null && n.isObject() ? n : null;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
     private JsonNode exchange(String method, String path, Object body) {
         try {
             Request.Builder b = new Request.Builder()
@@ -50,7 +60,9 @@ public class ApiClient {
             try (Response resp = http.newCall(b.build()).execute()) {
                 String text = resp.body() != null ? resp.body().string() : "";
                 if (!resp.isSuccessful()) {
-                    throw new ApiException(resp.code(), "HTTP " + resp.code() + ": " + text);
+                    JsonNode data = parseOrNull(text);
+                    String detail = data != null && data.hasNonNull("detail") ? data.path("detail").asText() : text;
+                    throw new ApiException(resp.code(), "HTTP " + resp.code() + ": " + detail, data);
                 }
                 if (text.isBlank()) return mapper.nullNode();
                 return mapper.readTree(text);

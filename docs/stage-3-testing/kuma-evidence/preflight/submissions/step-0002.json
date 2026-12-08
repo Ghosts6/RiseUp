@@ -1,0 +1,190 @@
+{
+  "input_id": "step-3",
+  "status": "completed",
+  "output": "Saved. Alarm #1 at 06:45, label \"Gym\", repeat weekdays, challenge trivia, snooze off, next ring 2026-12-03 06:45.",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "file_diff": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "partial",
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    }
+  },
+  "file_evidence": null,
+  "local_diffs": {},
+  "logs": [],
+  "missing": [
+    "trace_evidence:trace_attribute_not_allowlisted"
+  ],
+  "dropped_count": 1,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_22c075dd56474c04bf5bd325a4a5bf4e",
+      "case_id": "java-course-preflight",
+      "input_id": "step-3",
+      "spans": [
+        {
+          "trace_id": "a6da466c7159212aedda743a1451eb35",
+          "span_id": "15e6b645f0065303",
+          "parent_span_id": null,
+          "name": "invoke_agent riseup",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796251954917908137,
+          "end_time_unix_nano": 1796251954958210179,
+          "duration_nano": 40302042,
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent"
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "riseup.eval-session",
+            "version": ""
+          },
+          "links": []
+        },
+        {
+          "trace_id": "a6da466c7159212aedda743a1451eb35",
+          "span_id": "b60135ecd0b9b04f",
+          "parent_span_id": "15e6b645f0065303",
+          "name": "execute_tool create_alarm",
+          "kind": "internal",
+          "status": "ok",
+          "start_time_unix_nano": 1796251954918400637,
+          "end_time_unix_nano": 1796251954957842262,
+          "duration_nano": 39441625,
+          "tool_content_status": {
+            "arguments": "present",
+            "result": "present"
+          },
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.name": "create_alarm",
+            "gen_ai.tool.call.arguments": {
+              "time": "06:45",
+              "label": "Gym",
+              "repeat_pattern": "weekdays",
+              "verification_task_type": "trivia"
+            },
+            "gen_ai.tool.call.result": {
+              "ok": true,
+              "tool": "create_alarm",
+              "alarm": {
+                "id": 1,
+                "time": "06:45",
+                "label": "Gym",
+                "sound": "classic",
+                "vibration": "medium",
+                "repeat_pattern": "weekdays",
+                "snooze_enabled": false,
+                "verification_task_type": "trivia",
+                "custom_task_text": null,
+                "priority": 0,
+                "is_active": true,
+                "status": "scheduled",
+                "next_trigger_at": "2026-12-03T11:45Z",
+                "next_trigger_local": "2026-12-03 06:45",
+                "triggered_at": null,
+                "snooze_count": 0,
+                "escalation_episode": null
+              },
+              "message": "Alarm set for 06:45."
+            }
+          },
+          "events": [],
+          "resource": {
+            "service.name": "unknown_service:java",
+            "telemetry.sdk.language": "java",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.68.0"
+          },
+          "scope": {
+            "name": "riseup.eval-session",
+            "version": ""
+          },
+          "links": []
+        }
+      ],
+      "dropped_count": 1,
+      "truncated": false,
+      "reasons": [
+        "trace_attribute_not_allowlisted"
+      ]
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 2,
+      "retained_spans": 2,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 1,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_22c075dd56474c04bf5bd325a4a5bf4e",
+      "input_id": "step-3",
+      "step_id": "step-3",
+      "submission_id": "submission-d105a768e1168063cb4014a2da93ff07",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "4fa9ce7f09677ef3d607a413e0011e0e5064185191bcb7609f5541972a767705",
+          "size_bytes": 2062,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "25592c3bcd43077833b238f681ed27f0dc47819c05d95f97e2d4b10c558d18de"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "not_captured",
+      "observed_count": null,
+      "retained_count": 0,
+      "omitted_count": null,
+      "reasons": [
+        "not_enabled"
+      ]
+    }
+  }
+}

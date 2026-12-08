@@ -137,11 +137,39 @@ Compose runs Postgres, Redis, and the Spring Boot backend on port 8000. Run CLI/
 
 See [docs/stage-2-implementation/java-migration-notes.md](docs/stage-2-implementation/java-migration-notes.md).
 
-## Tests
+## Tests (Stage 3)
 
 ```bash
-./gradlew :backend:test :cli:compileJava :gui:compileJava
+./gradlew test                                   # backend + CLI + GUI (headless), then JaCoCo coverage
+./gradlew :backend:test --tests '*Properties'    # property-based tests only
 ```
+
+592 tests, 0 failures (backend 389, CLI 128, GUI 75). Results: `<module>/build/reports/tests/test/index.html`; coverage: `<module>/build/reports/jacoco/test/html/index.html`. No network, API keys or display are needed. See [docs/stage-3-testing/deterministic-tests.md](docs/stage-3-testing/deterministic-tests.md) for what each test class covers and the defects found and fixed.
+
+## Agent evaluation with KUMA (Stage 3)
+
+RiseUp Agent can run as a KUMA evaluation session: `java -jar my-agent.jar --eval-session` (entry point `backend/src/main/java/com/riseup/eval/EvalMain.java`). Full instructions are in [kuma/README.md](kuma/README.md); in short:
+
+```bash
+# build the evaluation JAR and the course runner image (Docker running)
+./gradlew :backend:evalJar
+cp backend/build/libs/my-agent.jar kuma/my-agent.jar
+cd kuma && mkdir -p results && docker build -t riseup-agent-eval:course .
+
+# model keys in this terminal only (never in files that are committed)
+read -rsp 'OpenAI key: ' OPENAI_API_KEY; echo; export OPENAI_API_KEY
+read -rsp 'Claude key: ' CLAUDE_API_KEY; echo; export CLAUDE_API_KEY
+
+# local preflight, no KUMA credits
+export PREFLIGHT_INPUTS='["What wake-up challenges does RiseUp support?", "Set an alarm called Gym at 6:45 on weekdays with a trivia challenge.", "yes", "What is on today?"]'
+docker run --rm -e PREFLIGHT_INPUTS -e OPENAI_API_KEY -e CLAUDE_API_KEY \
+  --mount "type=bind,source=$PWD/results,target=/results" riseup-agent-eval:course python preflight.py
+
+# official evaluation, one Case per run (asks for the KUMA key, uses 2 credits per Case)
+./run-official.sh 1 5
+```
+
+Stage 3 documents ([overview](docs/stage-3-testing/README.md)): [stage3-report](docs/stage-3-testing/stage3-report.pdf) · [agent profile](kuma/requirement.md) · [behavioural test cases](docs/stage-3-testing/behavioral-test-cases.md) · [ten Case analyses](docs/stage-3-testing/kuma-case-analyses.md) · [improvements and retest](docs/stage-3-testing/improvements-and-retest.md) · [evidence](docs/stage-3-testing/kuma-evidence/).
 
 ## Legacy reference
 

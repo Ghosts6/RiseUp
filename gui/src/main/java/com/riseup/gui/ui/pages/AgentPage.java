@@ -323,7 +323,7 @@ public class AgentPage extends BorderPane {
         return row;
     }
 
-    private static String relativeTime(Instant when) {
+    static String relativeTime(Instant when) {
         if (when == null) {
             return "";
         }

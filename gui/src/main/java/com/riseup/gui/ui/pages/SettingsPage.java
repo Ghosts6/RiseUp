@@ -347,7 +347,7 @@ public class SettingsPage extends VBox {
         return row;
     }
 
-    private static String summarizeMap(JsonNode node) {
+    static String summarizeMap(JsonNode node) {
         if (node == null || node.isMissingNode() || node.isNull()) {
             return "Not configured yet";
         }
@@ -391,7 +391,7 @@ public class SettingsPage extends VBox {
         }
     }
 
-    private static String challengeFromApi(String raw) {
+    static String challengeFromApi(String raw) {
         if (raw == null) {
             return "Math";
         }
@@ -408,7 +408,7 @@ public class SettingsPage extends VBox {
         return "Math";
     }
 
-    private static String challengeToApi(String label) {
+    static String challengeToApi(String label) {
         if (label == null) {
             return "math";
         }
@@ -425,14 +425,14 @@ public class SettingsPage extends VBox {
         return "math";
     }
 
-    private static String prettyChannel(String ch) {
+    static String prettyChannel(String ch) {
         if (ch == null || ch.isBlank()) {
             return "";
         }
         return ch.substring(0, 1).toUpperCase(Locale.ROOT) + ch.substring(1);
     }
 
-    private static String prettyConsent(String c) {
+    static String prettyConsent(String c) {
         return switch (c == null ? "" : c.toLowerCase(Locale.ROOT)) {
             case "granted", "yes", "accepted" -> "Consented";
             case "denied", "no" -> "Declined";
@@ -440,14 +440,14 @@ public class SettingsPage extends VBox {
         };
     }
 
-    private static String blankToNull(String s) {
+    static String blankToNull(String s) {
         if (s == null || s.isBlank()) {
             return null;
         }
         return s.trim();
     }
 
-    private static int parseMinutes(String label, int fallback) {
+    static int parseMinutes(String label, int fallback) {
         if (label == null) {
             return fallback;
         }

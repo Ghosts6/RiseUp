@@ -113,7 +113,7 @@ public final class MockNlp {
         if (text.contains("noon")) return LocalTime.of(12, 0);
         if (text.contains("midnight")) return LocalTime.of(0, 0);
         Matcher m =
-                Pattern.compile("\\b(?:at\\s+)?(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm|a\\.m\\.|p\\.m\\.)\\b")
+                Pattern.compile("\\b(?:at\\s+)?(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm|a\\.m\\.|p\\.m\\.)(?![a-z])")
                         .matcher(text);
         if (m.find()) {
             int hour = Integer.parseInt(m.group(1));
@@ -132,7 +132,14 @@ public final class MockNlp {
     private static String extractTitle(String lowered) {
         String t = lowered;
         t = t.replaceFirst("^(remind me to|remind me|set a reminder to|set a reminder)\\s+", "");
-        t = t.replaceAll("\\b(tomorrow|today|at\\s+\\d{1,2}(?::\\d{2})?\\s*(?:am|pm)?)\\b", "");
+        // Strip every date/time phrase the parser understood so it does not end up in the title
+        t = t.replaceAll("\\bin\\s+\\d+\\s*(?:minutes?|mins?|hours?|hrs?)\\b", "");
+        t = t.replaceAll("\\b(?:on\\s+)?(?:next\\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b", "");
+        t = t.replaceAll("\\b(?:on\\s+)?\\d{4}-\\d{2}-\\d{2}\\b", "");
+        t = t.replaceAll("(?:\\bat\\s+)?\\b\\d{1,2}(?::\\d{2})?\\s*(?:am|pm|a\\.m\\.|p\\.m\\.)(?![a-z])", "");
+        t = t.replaceAll("(?:\\bat\\s+)?\\b(?:[01]?\\d|2[0-3]):[0-5]\\d\\b", "");
+        t = t.replaceAll("\\b(?:at\\s+)?(?:noon|midnight)\\b", "");
+        t = t.replaceAll("\\b(?:tomorrow|today)\\b", "");
         t = t.replaceAll("\\s+", " ").strip();
         if (t.isBlank()) t = "Reminder";
         return Character.toUpperCase(t.charAt(0)) + t.substring(1);

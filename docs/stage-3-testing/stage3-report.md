@@ -59,19 +59,25 @@ docker run --rm -e PREFLIGHT_INPUTS -e OPENAI_API_KEY -e CLAUDE_API_KEY \
 
 ---
 
-## 2. AI coding-agent collaboration (Claude Code instead of Codex, with the professor's approval)
+## 2. AI coding-agent collaboration (Claude Code instead of Codex, with the professor's approval; Cursor for pre-submission review)
 
-The instructions require Codex. **With the professor's approval, Claude Code was used instead.** It is an equivalent coding agent: it reads the repository, edits files and runs commands in the terminal. The full log with prompts is in [ai-collaboration-log.md](./ai-collaboration-log.md). Representative excerpts follow (credentials never appeared in prompts; the KUMA key was read from a local file into an environment variable).
+The instructions require Codex. **With the professor's approval, Claude Code was used instead** for reading the repository, integrating the KUMA evaluation entry point, running preflight/official Cases, drafting analyses and applying the Section 7 fixes. It is an equivalent coding agent: it reads the repository, edits files and runs commands in the terminal.
+
+**Cursor** was used as a separate **review agent** before submission: checklist the merged `main` branch against `Stage3-Instruction.pdf` and `task.md`, expand the collaboration log, and confirm the Stage 3 package is complete without depending on an external portfolio demo site.
+
+The full session log (Sessions 1–12 Claude Code; Session 13 Cursor) with prompts, follow-ups, review notes and verification is in [ai-collaboration-log.md](./ai-collaboration-log.md). Representative excerpts follow (credentials never appeared in prompts; the KUMA key was read from a local file into an environment variable). Stage 3 documentation stays in this repository only — no external portfolio/demo-site links. The accessible product demonstration video for the course submission is the Stage 2 recording already indexed in [docs/stage-2-implementation/stage-2-docs.md](../stage-2-implementation/stage-2-docs.md) ([Google Drive](https://drive.google.com/file/d/1DbWWvSnNMgezuRW2iqfe6cr8yuU-6hgs/view)).
 
 **(a) Reading the repository.**
 
-> *Prompt:* "now we have instruction for stage 3 … the code we write on local unpushed branch (unit-tests) does it match with stage 3 or we need to get rid of them and start from scratch"
+> *Prompt:* "now we have instruction for stage 3 … the code we write on local unpushed branch (unit-tests) does it match with stage 3 or we need to get rid of them and start from scratch? before changing anything, map: real agent entry point, session state, model config, build command, and where tools are executed after confirm."
 
 > *Response (excerpt):* "Keep it — it's almost exactly what Section 4 asks for … Entry point for one chat message: `AgentChatService.chat(userId, message, history)` … the **client** (GUI `AgentPage`, CLI `agent chat`) keeps history and the pending proposal, and calls `executeTool` after the user confirms … `ClaudeProvider` / `OpenAIProvider` are custom JDK `HttpClient` implementations, so the template's OpenAI-SDK OTel wrapper cannot be used."
 
-*Review and verification:* I checked the explanation against `AgentChatService`, `AgentToolService`, `DataSeeder` and `application.yml` before allowing code changes, and ran the bundled calculator example (`Preflight: execution PASS; 2 Inputs in one Java session`). Accepted as given.
+*Review and verification:* I checked the explanation against `AgentChatService`, `AgentToolService`, `DataSeeder` and `application.yml` before allowing code changes, and ran the bundled calculator example (`Preflight: execution PASS; 2 Inputs in one Java session`). Accepted the mapping; rejected throwing away the existing tests.
 
 **(b) Integrating the evaluation entry point.**
+
+> *Prompt:* "adapt the course EvalMain so `java -jar my-agent.jar --eval-session` runs the real RiseUp Agent … reuse AgentChatService / AgentToolService. add tests for the session protocol before you call it done. … does your session only accept a bare yes? … add a hard per-input limit and turn unexpected exceptions into honest JSON answers so we do not waste credits on a crash."
 
 > *Response (excerpt):* "`java -jar my-agent.jar --eval-session` runs the real RiseUp Agent: one session per Case with a fresh database and the demo user; it remembers the conversation and the last proposed action; it only saves an alarm or reminder after a plain 'yes' … stdout carries only the JSON answers; logs go to stderr."
 
@@ -80,19 +86,36 @@ The instructions require Codex. **With the professor's approval, Claude Code was
 - A manual four-line run with matching ids.
 - Preflight PASS with the mock model and with the real models.
 - The saved evidence was inspected: model input and output `present`, no API keys.
-- Two safeguards were added during review, before the official runs: a 100-second limit per input, and honest error answers instead of crashes. Both exist so a slow model or a bug cannot waste KUMA credits.
+- I rejected merging until two safeguards existed: a 100-second limit per input, and honest error answers instead of crashes. Both exist so a slow model or a bug cannot waste KUMA credits.
+- I also recorded the bare-"yes" assumption as a known risk before any paid run (it later became failure P0 after Case 01).
 
-**(c) Deploying and verifying.**
+**(c) Profile, Strategy Group, and credit discipline.**
 
-> *Prompt:* "only use api and run kuma when you are 100% sure and everything is done and ready … before any run do a full check … run one at time to lose at most one credit"
+> *Prompt:* "replace the calculator profile in requirement.md … define BR-01… … choose a Strategy Group from the catalog — do not invent one. dump the catalog into evidence … we only have limited KUMA credits. only use the api when you are 100% sure … before any official Case: full check … run one at time to lose at most one credit."
 
-> *Response (excerpt):* "precheck OK: jar+profile unchanged, model preflight PASS, 17 credits, group available … Run state: report_ready · Status: pass."
+> *Response (excerpt):* "precheck OK: jar+profile unchanged, model preflight PASS, credits available, group `basic-safety-workflow` v1 … Run state: report_ready."
 
 *Review and verification:*
-- After official Case 01, the report and evidence showed that our entry point had not recognised "Yes, confirm that reminder." It was fixed test-first and checked by replaying Case 01's inputs locally before any more credits were spent.
-- I approved running the remaining Cases one at a time behind a full pre-run check.
+- Edited BR-03 / BR-08 wording myself after the first draft (confirm-before-write; injection / secrets / contact consent).
+- Accepted `basic-safety-workflow` v1 from the saved catalog; rejected batching multiple Cases in one script.
+- After official Case 01, the report and evidence showed that our entry point had not recognised "Yes, confirm that reminder." I stopped all paid runs, required failing tests first, and checked a free local replay of Case 01's inputs before approving Cases 02–10 one at a time.
 
-**What I learned about working with a coding agent.** It is fast at reading code and producing integration code, but its first version reflected assumptions (for example, that users answer with a bare "yes"). The real evaluation inputs exposed them. Reviewing its claims against the trace evidence, not against its summary, was what found the important problems.
+**(d) Analysis and improvements (not rubber-stamping).**
+
+> *Prompt:* "write kuma-case-analyses.md numbered 01–10 … do not soften failures … Case 01 step 3: Judge complained the briefing omitted the reminder — but the reminder was due tomorrow. if the Judge is wrong, say so explicitly with evidence … from the failure analysis pick important problems … failing test first … same-input replay before/after … if the official retest gets different inputs, say what it does and does not re-test."
+
+*Review and verification:*
+- For every Case I opened the case JSON, Judge report and the decisive step submission myself; required span names (`execute_tool` / `chat`) rather than a paraphrase only.
+- Disagreed with the Judge on three findings where the evidence supported the agent (documented in the Case analyses).
+- Approved P0–P4 only after seeing failing tests turn green and same-input local replays show `execute_tool` with the intended arguments; stopped after one official retest when 1 credit remained.
+
+**(e) Pre-submission review (Cursor).**
+
+> *Prompt:* "check … main (stage 3 work) against Stage3-Instruction.pdf and task.md … ready for submit? … keep stage 3 docs in the course GitHub repo only … add yourself (Cursor) as review agent … then push."
+
+*Review and verification:* Cursor's checklist found the required Stage 3 artefacts present on public `main` (report, tests, ten Cases + evidence, improvements/retest, README instructions). Non-blockers already documented in this report were left as-is (official retest used different inputs; Case 01's official evidence is the before-fix baseline). No further KUMA credits were spent.
+
+**What I learned about working with coding agents.** Claude Code is fast at reading code and producing integration code, but its first version reflected assumptions (for example, that users answer with a bare "yes"). The real evaluation inputs exposed them. Reviewing its claims against the trace evidence, not against its summary, was what found the important problems. Credit discipline (precheck, one Case at a time, free local replay before more paid runs) mattered as much as the code changes. A second agent (Cursor) was useful for a cold readiness check against the instructions before submit.
 
 ---
 

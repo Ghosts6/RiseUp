@@ -36,7 +36,7 @@ The P0 change was made after Case 01 and before Cases 02–10 (`kuma-evidence/ca
 
 ### Local check: the same inputs replayed with the real model (no KUMA credits)
 
-Each failing Case's exact KUMA inputs were replayed through `kuma/replay_case.sh` (local preflight, same model configuration), once before and once after the changes. Outputs: `kuma-evidence/retest/before-NN.md` and `after-NN.md`.
+Each failing Case's exact KUMA inputs were replayed through `kuma/replay_case.sh` (local preflight, same model configuration), once before and once after the changes. Outputs: `kuma-evidence/retest/before-NN.md` and `after-NN.md`. Case 01 has no separate `before-01.md`: the official Case 01 folder (`kuma-evidence/01-run_ef7c863c…`) is the before-fix baseline; `after-01.md` is the free local replay after P0.
 
 | Case | Before (official run, and local replay) | After |
 |---|---|---|

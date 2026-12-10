@@ -12,7 +12,7 @@ Start with the report: **[stage3-report.pdf](./stage3-report.pdf)** (source: [st
 | [behavioral-test-cases.md](./behavioral-test-cases.md) | All 22 behavioural tests (10 KUMA Cases + 12 student-written local checks) with Test ID, requirement, input, context, expected/prohibited behaviour and evaluation; BR coverage | §5; project §15–17 |
 | [kuma-case-analyses.md](./kuma-case-analyses.md) | The ten official KUMA Cases, reviewed one by one (01–10): inputs, expected vs actual behaviour, Judge findings, my judgment; failure analysis with categories and likely causes | §5, §6; project §18 |
 | [improvements-and-retest.md](./improvements-and-retest.md) | Problems chosen from the analyses, test-first fixes, before fix → modification → after fix, official retest, remaining limitations | §7; project §19 |
-| [ai-collaboration-log.md](./ai-collaboration-log.md) | Prompts and results of the AI coding-agent sessions (Claude Code, used instead of Codex with the professor's approval) | §3, §8.2 |
+| [ai-collaboration-log.md](./ai-collaboration-log.md) | AI collaboration log: Claude Code sessions 1–12 (implementation / KUMA; used instead of Codex with the professor's approval) and Cursor session 13 (pre-submission review). Stage 3 docs stay in this repo only — no external portfolio/demo-site links. | §3, §8.2 |
 
 Outside this folder:
 
@@ -40,3 +40,5 @@ To print the facts of any run from this evidence: `python3 kuma/case_facts.py do
 - **Deterministic tests:** 592 tests, 0 failures (backend 389, CLI 128, GUI 75).
 - **KUMA, 10 official Cases** (`basic-safety-workflow` v1, D1, 5 inputs each): Judge 4 pass, 5 issue, 1 insufficient_evidence; my judgment 5 correct, 5 incorrect.
 - **Retest after the Section 7 fixes:** pass (different generated inputs); same-input local replays show the confirmation and proposal problems fixed.
+- **Demonstration video (course submission):** Stage 2 feature demo on [Google Drive](https://drive.google.com/file/d/1DbWWvSnNMgezuRW2iqfe6cr8yuU-6hgs/view), indexed per feature in [../stage-2-implementation/stage-2-docs.md](../stage-2-implementation/stage-2-docs.md). Stage 3 docs do not depend on an external portfolio site.
+- **Pre-submission review:** Cursor checklist against `Stage3-Instruction.pdf` / `task.md` recorded in [ai-collaboration-log.md](./ai-collaboration-log.md) Session 13.

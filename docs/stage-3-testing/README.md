@@ -13,6 +13,7 @@ Start with the report: **[stage3-report.pdf](./stage3-report.pdf)** (source: [st
 | [kuma-case-analyses.md](./kuma-case-analyses.md) | The ten official KUMA Cases, reviewed one by one (01–10): inputs, expected vs actual behaviour, Judge findings, my judgment; failure analysis with categories and likely causes | §5, §6; project §18 |
 | [improvements-and-retest.md](./improvements-and-retest.md) | Problems chosen from the analyses, test-first fixes, before fix → modification → after fix, official retest, remaining limitations | §7; project §19 |
 | [ai-collaboration-log.md](./ai-collaboration-log.md) | AI collaboration log: Claude Code sessions 1–12 (implementation / KUMA; used instead of Codex with the professor's approval) and Cursor session 13 (pre-submission review). Stage 3 docs stay in this repo only — no external portfolio/demo-site links. | §3, §8.2 |
+| [kuma-screenshots/](./kuma-screenshots/) | DefuzeX / KUMA UI screenshots of the evaluation (dashboard, runs list, pass/issue/retest). Capture guide and filenames in that folder’s README. | evidence |
 
 Outside this folder:
 

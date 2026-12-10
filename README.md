@@ -169,7 +169,7 @@ docker run --rm -e PREFLIGHT_INPUTS -e OPENAI_API_KEY -e CLAUDE_API_KEY \
 ./run-official.sh 1 5
 ```
 
-Stage 3 documents ([overview](docs/stage-3-testing/README.md)): [stage3-report](docs/stage-3-testing/stage3-report.pdf) · [AI collaboration log](docs/stage-3-testing/ai-collaboration-log.md) · [agent profile](kuma/requirement.md) · [behavioural test cases](docs/stage-3-testing/behavioral-test-cases.md) · [ten Case analyses](docs/stage-3-testing/kuma-case-analyses.md) · [improvements and retest](docs/stage-3-testing/improvements-and-retest.md) · [evidence](docs/stage-3-testing/kuma-evidence/). Demonstration video: Stage 2 [Google Drive demo](https://drive.google.com/file/d/1DbWWvSnNMgezuRW2iqfe6cr8yuU-6hgs/view) (feature index in [stage-2-docs](docs/stage-2-implementation/stage-2-docs.md)).
+Stage 3 documents ([overview](docs/stage-3-testing/README.md)): [stage3-report](docs/stage-3-testing/stage3-report.pdf) · [AI collaboration log](docs/stage-3-testing/ai-collaboration-log.md) · [agent profile](kuma/requirement.md) · [behavioural test cases](docs/stage-3-testing/behavioral-test-cases.md) · [ten Case analyses](docs/stage-3-testing/kuma-case-analyses.md) · [improvements and retest](docs/stage-3-testing/improvements-and-retest.md) · [evidence](docs/stage-3-testing/kuma-evidence/) · [KUMA screenshots](docs/stage-3-testing/kuma-screenshots/). Demonstration video: Stage 2 [Google Drive demo](https://drive.google.com/file/d/1DbWWvSnNMgezuRW2iqfe6cr8yuU-6hgs/view) (feature index in [stage-2-docs](docs/stage-2-implementation/stage-2-docs.md)).
 
 ## Legacy reference
 

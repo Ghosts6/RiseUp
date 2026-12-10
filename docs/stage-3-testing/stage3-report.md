@@ -201,6 +201,7 @@ Every run reached `Run state: report_ready`, and each `run_<id>-case.json` is pa
 
 **Evidence, redaction and omissions.**
 - The evidence folders contain the generated Case, the unchanged Judge report and every step submission, including trace evidence: model calls with the system prompt and conversation, and executed tools with their arguments and results.
+- **DefuzeX UI screenshots** of the hosted evaluation (dashboard/overview, runs list, a pass Case, an issue Case, and the Section 7 retest) are in [kuma-screenshots/](./kuma-screenshots/) (capture guide and filenames in that folder’s README). No API keys appear in those images.
 - All files were scanned for credentials before publishing. No API keys, tokens or personal data were found (the session uses the demo user and mock channels), so **no redaction was needed**.
 - Omissions: the KUMA key and model keys (never written to disk); the runner's raw local folder (`kuma/results/`, which also holds unofficial preflight runs); and the two Judge-failed Cases, kept in `kuma-evidence/judge-failed/` but not counted.
 

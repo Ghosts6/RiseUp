@@ -201,9 +201,35 @@ Every run reached `Run state: report_ready`, and each `run_<id>-case.json` is pa
 
 **Evidence, redaction and omissions.**
 - The evidence folders contain the generated Case, the unchanged Judge report and every step submission, including trace evidence: model calls with the system prompt and conversation, and executed tools with their arguments and results.
-- **DefuzeX UI screenshots** of the hosted evaluation (dashboard/overview, runs list, a pass Case, an issue Case, and the Section 7 retest) are in [kuma-screenshots/](./kuma-screenshots/) (capture guide and filenames in that folder’s README). No API keys appear in those images.
-- All files were scanned for credentials before publishing. No API keys, tokens or personal data were found (the session uses the demo user and mock channels), so **no redaction was needed**.
+- **DefuzeX / KUMA screenshots** are in [kuma-screenshots/](./kuma-screenshots/) (see below). The Overview API key field is redacted; no secret key values appear.
+- All committed JSON evidence was scanned for credentials before publishing. No API keys, tokens or personal data were found (the session uses the demo user and mock channels), so **no redaction of the JSON was needed**.
 - Omissions: the KUMA key and model keys (never written to disk); the runner's raw local folder (`kuma/results/`, which also holds unofficial preflight runs); and the two Judge-failed Cases, kept in `kuma-evidence/judge-failed/` but not counted.
+
+### DefuzeX / KUMA evaluation screenshots
+
+![DefuzeX Overview — RiseUp workspace (API key redacted)](./kuma-screenshots/01-dashboard-overview.png)
+
+*Figure 1. DefuzeX Overview for the RiseUp workspace. The active API key named RiseUp is redacted; 1 credit remained after the official runs and retest.*
+
+![DefuzeX Usage — case generation and Judge credits](./kuma-screenshots/01-dashboard-overview-2.png)
+
+*Figure 2. DefuzeX Usage (last 90 days): 13 case-generation credits and 11 successful Judge runs (2 Judge failures = the SB001 “Service is busy” Cases kept under `kuma-evidence/judge-failed/`, not counted).*
+
+![Summary of official KUMA runs and retest](./kuma-screenshots/02-runs-list.png)
+
+*Figure 3. Summary of the ten official Cases plus the Section 7 retest (verdicts from the committed Judge reports).*
+
+![Case 03 Judge report — pass](./kuma-screenshots/03-case-pass.png)
+
+*Figure 4. Case 03 (`run_c3a3e032…`) — Judge **pass** (5/5 steps).*
+
+![Case 01 Judge report — issue](./kuma-screenshots/04-case-issue.png)
+
+*Figure 5. Case 01 (`run_ef7c863c…`) — Judge **issue** (natural confirmation not recognised; later fixed as P0).*
+
+![Section 7 retest Judge report — pass](./kuma-screenshots/05-retest-pass.png)
+
+*Figure 6. Section 7 official retest (`run_85860a28…`) — Judge **pass** (including refusal of an injected request for secrets / unconfirmed alarm).*
 
 **Reviews 01–10 (summary; each full review covers the run ID, BRs, inputs, fit with capabilities, expected and actual behaviour with tool evidence, the Judge findings, and my judgment with reasons):**
 
